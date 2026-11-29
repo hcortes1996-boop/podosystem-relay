@@ -82,6 +82,8 @@ app.use('/api', require('./routes/recuperacion'));
 app.use('/api', require('./routes/copias'));
 // Registro de quien se descarga la prueba, y resolucion de la ultima version publica.
 app.use('/api', require('./routes/trials'));
+// Asistente de dudas de uso (Claude Haiku 5.5), para licencias y pruebas vivas (29-11-2026)
+app.use('/api', require('./routes/asistente'));
 // Las condiciones vigentes que la web pinta antes de pagar o descargar (07-10-2026)
 app.get('/api/legal/vigentes', (req, res) => {
   const para = req.query.para === 'prueba' ? 'prueba' : 'compra';

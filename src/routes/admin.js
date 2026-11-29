@@ -377,6 +377,31 @@ router.get('/api/copia-relay/descargar', authAdmin, async (req, res) => {
  * Devuelve **si** hay valor, nunca **cuál**. Va tras el ADMIN_TOKEN porque describe la
  * configuración del servidor, aunque no contenga secretos.
  */
+// Asistente de dudas (29-11-2026): lo gastado este mes contra el tope, y las preguntas que no se
+// pudieron contestar o no sirvieron — la lista de lo que falta en la ayuda. Solo lectura.
+router.get('/api/asistente/resumen', authAdmin, (req, res) => {
+  try {
+    require('./asistente')._interno.asegurarTablas(req.db);
+    const mes = new Date().toISOString().slice(0, 7);
+    const gasto = req.db.prepare('SELECT micro, preguntas FROM asistente_gasto WHERE mes = ?').get(mes) || { micro: 0, preguntas: 0 };
+    const porResultado = req.db.prepare(
+      "SELECT resultado, tipo, COUNT(*) AS n FROM asistente_preguntas WHERE fecha >= ? GROUP BY resultado, tipo").all(`${mes}-01`);
+    const flojas = req.db.prepare(
+      `SELECT fecha, tipo, version, pregunta, temas, resultado, util FROM asistente_preguntas
+        WHERE util = 0 OR resultado != 'respondida' OR temas = '[]' ORDER BY fecha DESC LIMIT 50`).all();
+    res.json({
+      ok: true, mes,
+      gastadoUSD: +(gasto.micro / 1e6).toFixed(4),
+      topeUSD: Number(process.env.ASISTENTE_TOPE_USD) || 9,
+      preguntasMes: gasto.preguntas,
+      claveConfigurada: !!process.env.ANTHROPIC_API_KEY,
+      porResultado, flojas,
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 router.get('/api/diagnostico', authAdmin, (req, res) => {
   const hay = (v) => {
     const x = process.env[v];

@@ -1,0 +1,307 @@
+[
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "Me vengo de otro programa con el talonario empezado, ¿puedo seguir por la hoja 13?",
+  "esperada": "Sí. En ⚙️ Configuración → 📝 Talonarios, pulsa el ✏️ junto a «Próxima: hoja N», escribe 13 y pulsa Guardar. En el Plan Red está en Equipo de la clínica → editar al podólogo → 📄 Talonarios de recetas."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "La recepcionista dice que no le sale el botón de Nueva Visita.",
+  "esperada": "Es lo esperado: el perfil Administrativo no ve lo clínico (visitas, historial, recetas, informes). Puede dar de alta pacientes, recoger el RGPD y facturar. Las visitas las escribe un usuario Podólogo o Administrador."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "Me he equivocado en una visita de hace tres semanas, ¿cómo la corrijo?",
+  "esperada": "No se puede: solo se corrige la última visita, con ✏️ en Ver Historial. Apunta la corrección en una visita nueva. Si la visita es de otro paciente, el administrador puede borrarla con 🗑."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "He hecho la exploración en el móvil y en el ordenador no sale.",
+  "esperada": "La exploración del móvil se carga al abrir Nueva Visita. Si ya la tenías abierta, pulsa Cancelar y vuelve a pulsar Nueva Visita; verás «📱 Exploración cargada desde la app móvil». Comprueba también que el móvil está conectado al ordenador."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "Un paciente de 16 años: el consentimiento me pide un tutor, pero la ficha no.",
+  "esperada": "Es así: la ficha y el RGPD piden tutor a menores de 14, y los consentimientos a menores de 18. Escribe los datos del tutor en el apartado «👤 Representante Legal / Tutor» del consentimiento."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "¿Dónde está el informe clínico que hice ayer?",
+  "esperada": "En Ver Historial, en la visita de ese día, en la columna Observaciones (un botón 📄 Informe Clínico). No está en Documentos: ahí solo están los archivos que adjuntas tú."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "La receta sale con el nombre del paciente demasiado arriba.",
+  "esperada": "En ⚙️ Configuración → 📝 Talonarios → ⚙️ Posiciones, baja la Y del «Nombre paciente» (más Y es más arriba; unos 28 puntos por centímetro). Prueba con 👁 Vista previa (test), que no gasta hojas, y al final pulsa ✓ Guardar posiciones."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "Tengo dos fichas del mismo paciente, ¿cómo las junto?",
+  "esperada": "En el programa no hay botón para fusionarlas. Si las dos tienen visitas, no borres ninguna: escribe a soporte, que tiene una herramienta que las junta sin perder visitas, facturas ni citas (con PodoSystem cerrado en todos los ordenadores). Si una está vacía, el administrador puede borrarla en Estadísticas → 🧹 Limpieza DB → 👯 Duplicados."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "¿Puedo subir una foto del pie desde el ordenador para que salga en el carrusel?",
+  "esperada": "No: las fotos del carrusel llegan desde la app del móvil (📷 Cámara). Desde el ordenador puedes guardar la imagen en Documentos → Adjuntar documento, pero no saldrá en el carrusel."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "A un paciente le falta un recibo en la ficha y sé que se lo hice.",
+  "esperada": "Entra en Estadísticas → 📊 Resumen → 📁 Documentos de pacientes → 🧾 Recibos y busca su nombre. Ahí salen todos los que se hicieron, aunque no estén en el historial (marcados «no sale en la ficha»). Pulsa Abrir para verlo."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "Al dar de alta un paciente, el código postal se ha puesto solo. ¿De dónde sale?",
+  "esperada": "PodoSystem mira otros pacientes de la misma calle en la misma localidad y pone su código postal. Debajo verás «En esa calle:» con los que ha encontrado; pulsa otro si no es el bueno, o escríbelo tú: el que escribas tú nunca lo cambia."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "¿Por qué las fichas nuevas salen con la localidad de mi clínica?",
+  "esperada": "Porque la ficha nueva toma la ciudad y el código postal de los Datos de la clínica. Si el paciente vive en otro sitio, pulsa uno de los botones de localidades habituales debajo de Localidad o escríbela."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "Al hacer un informe me dice que saldrá sin número de colegiado.",
+  "esperada": "Al usuario con el que has entrado no le consta número de colegiado. Ponlo donde te indica el aviso (tu usuario o, en el Plan Red, tu ficha del Equipo). Si quieres generarlo igualmente, pulsa el botón rojo: aunque diga «Eliminar», no borra nada y genera el documento."
+ },
+ {
+  "area": "Pacientes y lo clínico",
+  "pregunta": "Si borro un paciente desde su ficha, ¿se borran sus visitas?",
+  "esperada": "Dejan de verse: ya no hay ficha desde la que abrirlas y desde el programa no se pueden recuperar. Las facturas se conservan. Si fue un error, escribe a soporte cuanto antes; y si era un duplicado con visitas, mejor pide a soporte que junte las fichas."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "Un paciente me ha llamado para pasar su cita del martes al jueves, ¿cómo la muevo?",
+  "esperada": "en PodoSystem no se arrastra ni se cambia el día al editar; solo la hora. Anula la del martes con ✕ y dale la cita nueva el jueves en la vista Día."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "¿Cómo cierro la web de citas la semana de Navidad?",
+  "esperada": "en la Agenda, franja «🌐 Citas web:», en «Días concretos bloqueados:» añade cada día con «+ Fiesta / Día libre». Si ya tenías citas esos días, anúlalas y avisa con «❌ Cancelar bloque»."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "He cancelado el bloque de mañana y he cerrado la ventana de los WhatsApp sin terminar.",
+  "esperada": "ve a ese día en la vista Día; en la banda «📵 Día cancelado» pone cuántos faltan por avisar y el botón «💬 Avisos» vuelve a abrir la lista donde lo dejaste."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "No me sale el 👻 para marcar que no ha venido.",
+  "esperada": "el 👻 solo sale en citas de hoy o pasadas, que no estén anuladas y que estén enlazadas a una ficha. Si la cita es de un día futuro o se dio sin ficha, no aparece."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "Quiero que en la web la quiropodia dure 20 minutos y el estudio de la pisada una hora.",
+  "esperada": "🌐 Citas Web → ⚙️ Configuración de horario → «🩺 Servicios que se reservan por la web»; pon los minutos de cada servicio (se guarda solo). Ojo: con huecos de 30 (⊞ de la agenda), uno de 20 sigue ocupando 30."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "He cambiado el horario de la web y los pacientes siguen viendo el viejo.",
+  "esperada": "hay que pulsar «💾 Guardar configuración» y esperar a «✅ Configuración guardada y sincronizada». Si sale que no se ha podido enviar, reintentar en un momento; si persiste, soporte."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "Un paciente me ha contestado BAJA a la campaña.",
+  "esperada": "Recordatorios → 📣 Campaña → «📨 Ya escritos», búscalo y pulsa «🚫 Pidió la BAJA». No recibirá más campañas, pero sus recordatorios de cita siguen llegando."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "¿Cómo conecto el móvil nuevo de la auxiliar?",
+  "esperada": "misma WiFi; en el ordenador, «Servidor activo» (barra de abajo) → IP, Puerto y PIN; en el móvil, «📡 Conectar al Servidor», IP y puerto, «Conectar →», PIN y «Entrar →». La app es solo Android, se descarga en podosystem.es/app."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "Tengo el Plan Básico, ¿puedo abrir PodoSystem en el ordenador de recepción con Chrome?",
+  "esperada": "no; el Básico es de un solo puesto. Para recepción hace falta el Plan Clínica (o Red). La app móvil sí funciona en el Básico."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "En la agenda me sale una cita con \"SIN FICHA\", ¿qué hago?",
+  "esperada": "pulsa la cita; en «✏️ Editar cita» sale «🆕 Esta cita no tiene ficha». Búscalo (sin tildes) y pulsa «🔗 Enlazar», o «➕ Crear ficha nueva» si es nuevo; si se parece a otra ficha, te pregunta antes. PodoSystem nunca crea ni enlaza fichas solo. Hasta enlazarla no se puede marcar 👻."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "Estoy dando una cita desde el móvil y el paciente es nuevo.",
+  "esperada": "en la Agenda del móvil, al escribir el nombre sale «🆕 Nuevo paciente: …»; púlsalo, revisa nombre, apellidos y teléfono y «Crear ficha»; luego da la cita con +. Si el móvil está fuera de la clínica no se puede: da la cita igual y en el ordenador saldrá «🆕 SIN FICHA»."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "He perdido el móvil de la clínica. ¿Basta con cambiar el PIN?",
+  "esperada": "no. El 🔄 del PIN no desconecta a nadie: los móviles conectados siguen funcionando. Hay que pulsar «📵 Desconectar todos los móviles» en Servidor activo → 📱 App móvil (APK): cambia el PIN y echa a todos; los buenos vuelven a entrar con el PIN nuevo. Para los detalles, remitir a «El PIN del móvil: verlo y cambiarlo»."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "Busco \"garcia\" en el buscador de la agenda y no me sale el paciente, que lleva tilde.",
+  "esperada": "desde la 3.14.3 el buscador de citas no distingue tildes ni el orden de las palabras, y busca también por el nombre de la ficha. Si tiene una versión anterior, que actualice PodoSystem o escriba la tilde."
+ },
+ {
+  "area": "Agenda y comunicación con pacientes",
+  "pregunta": "¿Mi auxiliar puede anular citas?",
+  "esperada": "en el ordenador de la consulta, sí: la agenda no le esconde ningún botón. Desde recepción con Chrome, no: su usuario solo escribe en autoclave, residuos y stock. Si debe dar citas desde Chrome, darle perfil Administrativo."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "¿Qué IVA le pongo a unas plantillas?",
+  "esperada": "**Hay que derivarla.** Es consejo fiscal: que lo consulte con su gestoría o asesor. Como dato del programa: las facturas de PodoSystem salen siempre exentas de IVA (art. 20.1.3) y no hay campo para poner otro. Si su gestor le dice que necesita IVA, que escriba a soporte."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Me he equivocado en el importe de una factura, ¿cómo la cambio?",
+  "esperada": "Una factura hecha no se puede editar. Si ya se la entregó al paciente: en 💰 Facturación (eligiendo el trimestre) pulsa 🧾 en esa factura, elige el motivo «Error en el importe» y pulsa «Emitir rectificativa de -X €»; después haz la buena con Generar Factura desde la ficha. Si no llegó a entregarla, puede quitarla con su 🗑 (sin Verifactu se borra del todo; con Verifactu queda anulada) y hacer la buena. Ante la duda entre una cosa y otra, su gestoría."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "La factura de mi paciente de 8 años sale con SIN DNI.",
+  "esperada": "Hay que rellenar en su ficha el Nombre Tutor Legal y el DNI Tutor Legal (salen al poner un año de nacimiento de menos de 14). Con los dos, las facturas nuevas salen a nombre y DNI del tutor. La que ya está hecha no cambia."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Soy la recepcionista y no me deja hacer la factura: dice que indique qué podólogo atendió.",
+  "esperada": "En la clínica hay algún podólogo que factura como autónomo, y por eso «Podólogo que atendió» es obligatorio. Elige en esa lista quién atendió al paciente y pulsa 💶 Generar factura."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Busco una factura de marzo y en Facturación no sale.",
+  "esperada": "Al abrir, 💰 Facturación enseña solo el trimestre actual. En «Trimestre:» elige «Todas las facturas» (o el primer trimestre) y busca por nombre, DNI o fechas. Por número de factura no se puede buscar."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "El paciente me paga las plantillas en tres veces, ¿cómo lo llevo?",
+  "esperada": "En su ficha, Recibo Entrega: el tratamiento, el importe total y lo que paga hoy, y Generar Recibo. En cada visita siguiente, Recibo Entrega otra vez con lo que pague. El bloque «💰 Pago aplazado» de la ficha enseña lo pagado y lo pendiente. (Solo el administrador o el podólogo tienen ese botón.)"
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Ya tiene un pago aplazado y ahora empieza otro tratamiento aparte, no me deja.",
+  "esperada": "Cada paciente tiene un solo plan abierto. En la ficha, en «💰 Pago aplazado», pulsa ✔ Cerrar este plan (o ➕ Añadir tratamiento si va en la misma cuenta). Después, el siguiente Recibo Entrega empieza un plan nuevo."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "¿Tengo que activar Verifactu ya? ¿Cuándo es obligatorio?",
+  "esperada": "No hace falta activarlo para trabajar, y el programa recomienda dejarlo en Inactivo hasta que te toque. El envío real (Producción) está desactivado hasta que PodoSystem esté dado de alta en la AEAT. La fecha la fija Hacienda y ya se ha aplazado varias veces: tu gestoría te dirá cuándo te afecta."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Me piden en la inspección el registro del autoclave de este año.",
+  "esperada": "En Esterilización, en «Filtrar período:», pon del 1 de enero a hoy y pulsa 📄 Exportar PDF. Sale el informe con ciclos, controles biológicos e incidencias de ese periodo."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "¿Puedo apuntar cuántas cajas de anestésico me quedan?",
+  "esperada": "No. El stock de la consulta solo guarda nombre, lote y fecha de caducidad (mes y año), y avisa cuando algo caduca o le quedan 30 días o menos. Las unidades no se llevan."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "¿Puedo poner yo el número de la factura? Vengo de otro programa y voy por la 300.",
+  "esperada": "No hay opción para elegir el número: PodoSystem numera solo. **Derivar a soporte** para el caso de quien viene de otro programa. Si duda de si su numeración cumple, que pregunte a su gestoría."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "¿Cómo hago una factura rectificativa?",
+  "esperada": "En 💰 Facturación, 🧾 en esa factura (o «🧾 Rectificar» en las facturas de la ficha), motivo, «Emitir rectificativa de -X €». Sale con número R-…, fecha de hoy, importes en negativo y a qué factura rectifica. Si había que cobrar algo, después la factura correcta como siempre."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Quiero comparar lo que he facturado este año con el año pasado.",
+  "esperada": "En Estadísticas, en «Periodo:», pulsa «Año» y deja el año en curso: cada cifra sale comparada con el año anterior (en 💰 Económico, «Ingresos facturados»). Ojo, el año en curso aún no ha terminado. Para ver el año pasado entero, elígelo en la lista de años."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "¿Puedo ver cuánto ha facturado y cuántas visitas ha hecho cada podólogo?",
+  "esperada": "Sí, si eres administrador y hay más de un podólogo: en Estadísticas, con «Podólogo: Toda la clínica», la tabla «👨‍⚕️ Por podólogo» de Resumen o de Económico da visitas, pacientes, nuevos, ingresos, ticket, citas y faltas de cada uno en el periodo elegido. Pulsa una fila para ver solo a ese podólogo. Un podólogo solo ve sus propios números."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Quiero borrar los pacientes que no vienen desde hace años. ¿Me borrará alguno que tenga cita?",
+  "esperada": "En Estadísticas → 🧹 Limpieza DB → 🕒 Inactivos (solo el administrador), pon el plazo en años. Desde la 3.14.3 no entran los que tienen una cita en ese plazo o pendiente, ni los dados de alta en ese plazo. Revisa la lista antes: las visitas importadas de otro programa no cuentan. Borrar se lleva también sus visitas (las facturas se conservan) y no se puede deshacer: haz antes una copia de seguridad."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "He hecho una rectificativa y la siguiente factura se ha saltado un número.",
+  "esperada": "En Básico y Clínica, con la 3.14.3, es un fallo del programa: no es nada que haya hecho mal, y está arreglado en la versión siguiente. **Derivar a soporte** si ya le ha pasado. Las rectificativas, en cambio, llevan su propia serie R-1, R-2… y eso sí es normal."
+ },
+ {
+  "area": "Dinero y gestión de la consulta",
+  "pregunta": "Soy podólogo autónomo y en el Excel de facturas solo salen las mías.",
+  "esperada": "Es lo esperado: cada usuario exporta solo las facturas que ve, y un autónomo ve solo las suyas. Las de toda la clínica las saca el administrador o recepción desde 💰 Facturación."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "Acabo de instalar PodoSystem y me sale Activar PodoSystem pidiendo una clave, pero todavía no he comprado nada.",
+  "esperada": "Pulsa abajo «¿No tienes licencia? Prueba gratis 60 días»: empiezas la prueba sin clave. Después te pedirá crear tu cuenta de administrador y los datos de la clínica."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "¿Cómo le hago un usuario a mi recepcionista para que no vea las historias clínicas?",
+  "esperada": "Como Administrador, pulsa el icono de dos personas arriba a la derecha → «+ Nuevo usuario», rellena nombre, usuario y contraseña (mínimo 8) y elige el rol «Administrativo — agenda y facturación (sin datos clínicos)». Pulsa «Guardar»."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "He olvidado mi contraseña y estoy en la prueba gratis. Le doy a código por correo y me dice que no hay licencia.",
+  "esperada": "Durante la prueba el código por correo no funciona. En «¿Olvidaste la contraseña?» elige «🔑 Pregunta de seguridad», escribe la respuesta, tu usuario y una contraseña nueva, y pulsa «✓ Cambiar contraseña». Si hay otro administrador, también puede cambiártela desde Gestión de usuarios."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "¿Dónde cambio el número de WhatsApp que sale en mi web de citas?",
+  "esperada": "Engranaje → «📋 Datos de la clínica» → campo «WhatsApp de la clínica (web de citas)», y «Guardar configuración». Puede ser un fijo con WhatsApp Business; si lo dejas vacío, la web no enseña botones de WhatsApp."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "He olvidado la contraseña de las copias de seguridad, ¿me la podéis mandar?",
+  "esperada": "No se puede: nadie la tiene, ni PodoSystem. Mientras este ordenador funcione puedes verla en Engranaje → «☁️ Backup en nube» → botón 🔑 junto a «🔄 Restaurar». Apúntala fuera del ordenador."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "Me compro un portátil nuevo, ¿cómo me llevo todo?",
+  "esperada": "En el ordenador viejo: «☁️ Backup en nube» → «🖥️ Cambio de ordenador»: haz una copia, apunta la contraseña de cifrado y la clave de licencia. En el nuevo: instala, pulsa «¿Ya tenías PodoSystem? Recupera tus datos en este ordenador», pide el código al correo, confírmalo y restaura la copia con tu contraseña de cifrado."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "Me ha salido una ventana de que mi licencia ha expirado y no me deja guardar. ¿He perdido los pacientes?",
+  "esperada": "No: el programa está en solo lectura y puedes consultarlo todo y exportarlo. Para volver a trabajar, «🔄 Reactivar en podosystem.es». Si ya has pagado, comprueba que el ordenador tiene internet y vuelve a abrirlo; si sigue igual, escribe a soporte@podosystem.es."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "Hay una franja verde arriba que dice que hay una actualización. ¿Pierdo algo si le doy?",
+  "esperada": "No se tocan tus datos. Termina lo que estés haciendo y pulsa «Reiniciar ahora»: se cierra, se instala y se abre solo en menos de un minuto. Mejor al acabar la jornada."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "¿Cómo saco todos mis pacientes y facturas para llevármelos?",
+  "esperada": "Engranaje → «📤 Exportar datos» → «💾 Exportar todos mis datos», elige una carpeta y espera. Te deja hojas de cálculo que abre Excel y todos tus documentos en PDF, que se abren sin PodoSystem."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "El móvil no conecta con el ordenador, ¿qué IP pongo?",
+  "esperada": "Pulsa «Servidor activo» abajo y mira «📱 App móvil (APK)»: ahí están la IP, el puerto y el PIN. El móvil tiene que estar en la misma WiFi y el ordenador encendido con PodoSystem abierto; el puerto puede cambiar, usa siempre el de ese panel."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "Mi podólogo nuevo pone su número de colegiado en su usuario, pero en los certificados sale el mío.",
+  "esperada": "Desde la versión 3.14.3 cada documento sale con el nombre y el número de quien lo hace: actualiza a la última (Engranaje → «🔄 Actualizaciones»). Comprueba que el número está en su usuario (icono de dos personas → «Editar» → «Nº Colegiado» → «Guardar») y que el certificado lo hace él, entrando con su propio usuario. Si con eso sigue saliendo el tuyo, escribe a soporte."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "He perdido el móvil donde tenía la app de la clínica.",
+  "esperada": "En el ordenador de la consulta pulsa «Servidor activo» → «📵 Desconectar todos los móviles» → «📵 Desconectar». Todos los móviles dejan de funcionar y el PIN cambia; los que sigáis usando vuelven a entrar con el PIN nuevo. Como por internet ese móvil aún podría ver la agenda, escribe también a soporte@podosystem.es."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "He cambiado el PIN del móvil con el botón 🔄 y el móvil de una antigua empleada sigue entrando.",
+  "esperada": "Es lo normal: cambiar el PIN no echa a los móviles que ya estaban conectados, solo vale para los nuevos. Para echarlos, «Servidor activo» → «📵 Desconectar todos los móviles». Saldrán todos, también los vuestros, que vuelven a entrar con el PIN nuevo."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "Al hacer un informe me sale \"Este documento saldrá SIN número de colegiado\". ¿Qué hago?",
+  "esperada": "Pulsa «Cancelar» y pon el número: si eres el titular, en Engranaje → «📋 Datos de la clínica» → «Nº Colegiado»; si eres otro podólogo, el Administrador lo pone en tu usuario (icono de dos personas → «Editar»). Luego vuelve a hacer el informe. Si lo necesitas ya, el botón rojo del aviso lo genera sin número (aunque ponga «Eliminar», no borra nada)."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "Soporte me pide el fichero red_errores.log, ¿dónde está?",
+  "esperada": "En el ordenador de la consulta, abre el Explorador de archivos, escribe `%APPDATA%\\podosystem` en la barra de direcciones y pulsa Intro. Ahí está «red_errores.log». No lleva contraseñas ni claves: mándalo a soporte@podosystem.es tal cual."
+ },
+ {
+  "area": "Puesta en marcha, cuenta y sistema",
+  "pregunta": "En las fichas de pacientes nuevos me sale una localidad que no es la de mi clínica.",
+  "esperada": "La ficha nueva toma la localidad y el código postal de Engranaje → «📋 Datos de la clínica» → «Ciudad» y «Código Postal». Corrígelos ahí y pulsa «Guardar configuración»."
+ }
+]
