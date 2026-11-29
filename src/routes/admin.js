@@ -392,7 +392,8 @@ router.get('/api/asistente/resumen', authAdmin, (req, res) => {
     res.json({
       ok: true, mes,
       gastadoUSD: +(gasto.micro / 1e6).toFixed(4),
-      topeUSD: Number(process.env.ASISTENTE_TOPE_USD) || 9,
+      topeUSD: Number(process.env.ASISTENTE_TOPE_USD) || 28,
+      modelo: require('../asistente/modelo').MODELO,
       preguntasMes: gasto.preguntas,
       claveConfigurada: !!process.env.ANTHROPIC_API_KEY,
       porResultado, flojas,

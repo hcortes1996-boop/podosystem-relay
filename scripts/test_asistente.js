@@ -67,12 +67,12 @@ async function main() {
   ok(r.status === 403 && llamadas.length === 0, 'prueba caducada: no', JSON.stringify(r));
   r = await preguntar({ licenseKey: 'PODO-ASIS-0001', hardwareId: HW_LIC, version: '3.14.3', pregunta: '¿Cómo hago una factura rectificativa?' });
   ok(r.status === 200 && r.body.ok && r.body.respuesta === 'Respuesta de prueba', 'con licencia: sí', JSON.stringify(r));
-  ok(r.body.restantesHoy === 29, 'quedan 29 de 30 hoy', r.body.restantesHoy);
+  ok(r.body.restantesHoy === 49, 'quedan 49 de 50 hoy', r.body.restantesHoy);
   ok(llamadas[0].temas.length > 0 && llamadas[0].temas.some(t => /factura/i.test(t.titulo)),
     'al modelo le llegan temas de facturas', llamadas[0].temas.map(t => t.titulo).join(' | '));
   ok(llamadas[0].temas.length <= 6, 'y no más de seis');
   r = await preguntar({ hardwareId: HUELLA_TRIAL, pregunta: '¿Cómo activo las copias de seguridad?' });
-  ok(r.status === 200 && r.body.restantesHoy === 14, 'en prueba viva: sí, con 15 al día', JSON.stringify(r.body));
+  ok(r.status === 200 && r.body.restantesHoy === 29, 'en prueba viva: sí, con 30 al día', JSON.stringify(r.body));
 
   console.log('\n── Datos personales ──');
   const antes = llamadas.length;
@@ -97,12 +97,12 @@ async function main() {
   ok(v.ok && db.prepare('SELECT util FROM asistente_preguntas WHERE id = ?').get(fila.id).util === 0, '«no me ha servido» queda apuntado');
 
   console.log('\n── Límite por día ──');
-  db.prepare(`UPDATE asistente_uso SET n = 15 WHERE equipo = ?`).run('trial:' + HUELLA_TRIAL);
+  db.prepare(`UPDATE asistente_uso SET n = 30 WHERE equipo = ?`).run('trial:' + HUELLA_TRIAL);
   const antesDia = llamadas.length;
   r = await preguntar({ hardwareId: HUELLA_TRIAL, pregunta: '¿Cómo doy una cita?' });
-  ok(r.status === 429 && r.body.codigo === 'limite_dia' && llamadas.length === antesDia, 'la prueba se para en 15 sin llamar', JSON.stringify(r.body));
+  ok(r.status === 429 && r.body.codigo === 'limite_dia' && llamadas.length === antesDia, 'la prueba se para en 30 sin llamar', JSON.stringify(r.body));
   r = await preguntar({ licenseKey: 'PODO-ASIS-0001', hardwareId: HW_LIC, pregunta: '¿Cómo doy una cita?' });
-  ok(r.status === 200, 'la licencia sigue (su límite es 30)');
+  ok(r.status === 200, 'la licencia sigue (su límite es 50)');
 
   console.log('\n── Tope del mes ──');
   const mes = new Date().toISOString().slice(0, 7);
@@ -118,7 +118,22 @@ async function main() {
   const real = require('../src/asistente/modelo');
   const sinClave = await real.preguntar({ pregunta: 'hola', temas: [] });
   ok(sinClave.ok === false && sinClave.codigo === 'no_disponible', 'sin ANTHROPIC_API_KEY dice «no disponible», no revienta');
-  ok(real.costeMicro({ input_tokens: 3000, output_tokens: 800 }) === 700, 'el coste: 3.000 de entrada + 800 de salida = 0,0007 $', real.costeMicro({ input_tokens: 3000, output_tokens: 800 }));
+  const uso = { input_tokens: 3000, output_tokens: 800 };
+  ok(real.costeMicro(uso, 'claude-haiku-5-5') === 700, 'el coste con Haiku: 3.000 de entrada + 800 de salida = 0,0007 $', real.costeMicro(uso, 'claude-haiku-5-5'));
+  ok(real.costeMicro(uso, 'claude-sonnet-5-5') === 14000, 'el coste con Sonnet: lo mismo = 0,014 $', real.costeMicro(uso, 'claude-sonnet-5-5'));
+
+  console.log('\n── Modelo, límites y tope (29-11-2026) ──');
+  ok(real.MODELO === 'claude-sonnet-5-5' || process.env.ASISTENTE_MODELO, 'sin ASISTENTE_MODELO, Sonnet 5.5', real.MODELO);
+  const modeloAntes = process.env.ASISTENTE_MODELO;
+  process.env.ASISTENTE_MODELO = 'claude-inventado-9';
+  const errorOriginal = console.error; console.error = () => {};
+  ok(real.modeloActual() === 'claude-sonnet-5-5', 'un modelo sin precio conocido no se usa: sin precio el tope no contaría bien');
+  console.error = errorOriginal;
+  process.env.ASISTENTE_MODELO = 'claude-haiku-5-5';
+  ok(real.modeloActual() === 'claude-haiku-5-5', 'ASISTENTE_MODELO cambia de modelo sin tocar código');
+  if (modeloAntes === undefined) delete process.env.ASISTENTE_MODELO; else process.env.ASISTENTE_MODELO = modeloAntes;
+  const { LIMITE_DIA } = require('../src/routes/asistente')._interno;
+  ok(LIMITE_DIA.licencia === 50 && LIMITE_DIA.trial === 30, 'por equipo y día: 50 con licencia, 30 en prueba', LIMITE_DIA);
 
   db.close();
   console.log(`\n${fallados ? '❌' : '✅'} ${pasados} en verde, ${fallados} en rojo\n`);

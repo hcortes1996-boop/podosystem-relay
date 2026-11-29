@@ -1,8 +1,11 @@
 /**
  * modelo.js — La llamada a Claude del asistente de dudas, y lo que cuesta (29-11-2026).
  *
- * Decidido por Francisco el 23-11 y el 29-11-2026: Claude Haiku 5.5, solo dudas de USO de
- * PodoSystem —nada de pacientes, diagnósticos ni tratamientos—, tope de 10 € al mes.
+ * Decidido por Francisco el 23-11 y el 29-11-2026: solo dudas de USO de PodoSystem —nada de
+ * pacientes, diagnósticos ni tratamientos—. Empezó con Haiku 5.5 y tope de 10 €; el mismo 29-11,
+ * al ver que el plan Max trae 100 $ al mes de crédito de API, pasó a Sonnet 5.5 (mejor en
+ * ceñirse al manual y no inventar botones) con tope de 30 $, a confirmar con la comparativa de
+ * `scripts/probar-asistente.js`. El modelo se cambia sin desplegar código: `ASISTENTE_MODELO`.
  *
  * La clave vive SOLO en Railway (`ANTHROPIC_API_KEY`), en un workspace propio de la consola de
  * Anthropic con límite de gasto. Nunca en el EXE: lo que viaja en el instalador lo puede sacar
@@ -13,11 +16,23 @@
 const sdk = require('@anthropic-ai/sdk');
 const Anthropic = sdk.default || sdk;
 
-const MODELO = 'claude-haiku-5-5';
+// $ por millón de tokens. Escribir en la caché cuesta 1,25 veces la entrada. Haiku: el precio de
+// prompts de menos de 100K tokens, que es siempre nuestro caso (22.000 caracteres de temas como mucho).
+const PRECIOS = {
+  'claude-haiku-5-5':  { entrada: 0.10, salida: 0.50, cacheEscritura: 0.125, cacheLectura: 0.01 },
+  'claude-sonnet-5-5': { entrada: 2,    salida: 10,   cacheEscritura: 2.5,   cacheLectura: 0.10 },
+  'claude-opus-5-5':   { entrada: 4,    salida: 20,   cacheEscritura: 5,     cacheLectura: 0.20 },
+};
+const POR_DEFECTO = 'claude-sonnet-5-5';
 
-// $ por millón de tokens (Claude Haiku 5.5, prompts de menos de 100K). Escribir en la caché
-// cuesta 1,25 veces la entrada y leer de ella una décima parte.
-const PRECIO = { entrada: 0.10, salida: 0.50, cacheEscritura: 0.125, cacheLectura: 0.01 };
+/** El modelo en uso. Uno que no está en la tabla de precios no se usa: sin precio, el tope no cuenta bien. */
+function modeloActual() {
+  const m = String(process.env.ASISTENTE_MODELO || '').trim();
+  if (m && !PRECIOS[m]) console.error(`[asistente] ASISTENTE_MODELO=${m} no tiene precio conocido; uso ${POR_DEFECTO}`);
+  return m && PRECIOS[m] ? m : POR_DEFECTO;
+}
+const MODELO = modeloActual();
+const PRECIO = PRECIOS[MODELO];
 
 const INSTRUCCIONES = `Eres el asistente de ayuda de PodoSystem, un programa de gestión para clínicas de podología. Contestas dudas de USO del programa a podólogos y recepcionistas.
 
@@ -39,7 +54,8 @@ function getCliente() {
 }
 
 /** Coste de una respuesta en microdólares (millonésimas de dólar), a partir de su `usage`. */
-function costeMicro(usage = {}) {
+function costeMicro(usage = {}, modeloUsado = MODELO) {
+  const PRECIO = PRECIOS[modeloUsado] || PRECIOS[POR_DEFECTO];
   const u = (k) => Number(usage[k]) || 0;
   const dolares =
     (u('input_tokens') * PRECIO.entrada +
@@ -62,7 +78,9 @@ function documentacion(temas) {
  *
  * @returns {Promise<{ok:true, respuesta:string, micro:number} | {ok:false, codigo:string, micro?:number}>}
  */
-async function preguntar({ pregunta, temas, historial = [], version, plan }) {
+async function preguntar({ pregunta, temas, historial = [], version, plan, modelo: modeloPedido }) {
+  // `modelo` solo lo pasa la comparativa de probar-asistente.js; el relay usa el de ASISTENTE_MODELO.
+  const modeloUsado = PRECIOS[modeloPedido] ? modeloPedido : MODELO;
   const c = getCliente();
   if (!c) return { ok: false, codigo: 'no_disponible' };
 
@@ -93,13 +111,13 @@ async function preguntar({ pregunta, temas, historial = [], version, plan }) {
 
   try {
     const r = await c.messages.create({
-      model: MODELO,
+      model: modeloUsado,
       max_tokens: 2000,
       output_config: { effort: 'low' },
       system: INSTRUCCIONES,
       messages: mensajes,
     });
-    const micro = costeMicro(r.usage);
+    const micro = costeMicro(r.usage, modeloUsado);
     if (r.stop_reason === 'refusal') return { ok: false, codigo: 'rechazada', micro };
     const respuesta = r.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
     if (!respuesta) return { ok: false, codigo: 'sin_respuesta', micro };
@@ -119,4 +137,4 @@ async function preguntar({ pregunta, temas, historial = [], version, plan }) {
   }
 }
 
-module.exports = { MODELO, PRECIO, INSTRUCCIONES, costeMicro, preguntar, documentacion };
+module.exports = { MODELO, PRECIO, PRECIOS, modeloActual, INSTRUCCIONES, costeMicro, preguntar, documentacion };

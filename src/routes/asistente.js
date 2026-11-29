@@ -13,9 +13,9 @@
  *
  * ── Lo que impide que se dispare la factura ──────────────────────────────────
  *
- *   · por equipo y día: 30 preguntas con licencia, 15 en prueba;
+ *   · por equipo y día: 50 preguntas con licencia, 30 en prueba;
  *   · por equipo y minuto: 3;
- *   · un TOPE DE GASTO AL MES (`ASISTENTE_TOPE_USD`, 9 $ por defecto) contado aquí con el `usage`
+ *   · un TOPE DE GASTO AL MES (`ASISTENTE_TOPE_USD`, 28 $ por defecto —el workspace de Anthropic corta a los 30—) contado aquí con el `usage`
  *     de cada respuesta. Al llegar, contesta «este mes no puedo» en vez de gastar más. Por debajo
  *     queda el límite de 10 $ del workspace de Anthropic, por si esta cuenta fallara.
  *
@@ -38,11 +38,11 @@ const { detectar } = require('../asistente/datos_personales');
 const router = express.Router();
 const enTest = process.env.NODE_ENV === 'test';
 
-const LIMITE_DIA = { licencia: 30, trial: 15 };
+const LIMITE_DIA = { licencia: 50, trial: 30 };   // subidos el 29-11-2026 (antes 30 y 15)
 const MAX_PREGUNTA = 1000;
 const ES_HUELLA = /^[0-9a-f]{32}$/;
 
-const topeMicro = () => Math.round((Number(process.env.ASISTENTE_TOPE_USD) || 9) * 1e6);
+const topeMicro = () => Math.round((Number(process.env.ASISTENTE_TOPE_USD) || 28) * 1e6);
 
 // El conocimiento se carga una vez. Se regenera desde el repositorio de PodoSystem con
 // `node scripts/generar-conocimiento-asistente.js` en cada versión publicada.
