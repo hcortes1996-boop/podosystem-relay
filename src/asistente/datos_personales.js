@@ -17,7 +17,7 @@ function detectar(texto) {
   const hallados = [];
   if (/\b\d{8}\s?-?\s?[A-Za-z]\b/.test(junto)) hallados.push('DNI');
   if (/\b[XYZxyz]\s?-?\d{7}\s?-?[A-Za-z]\b/.test(junto)) hallados.push('NIE');
-  if (/(?:\+?34)?\b[6789]\d{8}\b/.test(junto)) hallados.push('teléfono');
+  if (/(?:^|\D)(?:\+?34)?[6789]\d{8}(?!\d)/.test(junto)) hallados.push('teléfono');
   if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(s)) hallados.push('correo');
   return hallados;
 }

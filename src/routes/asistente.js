@@ -62,13 +62,13 @@ const porMinuto = enTest ? (_q, _r, n) => n() : rateLimit({
 });
 
 const MENSAJES = {
-  no_disponible: 'El asistente no está disponible ahora mismo. Escribe a soporte por WhatsApp.',
-  tope_mes: 'El asistente ha llegado a su límite de este mes. Escribe a soporte por WhatsApp y te ayudamos.',
-  limite_dia: 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir, o escribe a soporte por WhatsApp.',
+  no_disponible: 'El asistente no está disponible ahora mismo. Escribe a soporte@podosystem.es.',
+  tope_mes: 'El asistente ha llegado a su límite de este mes. Escribe a soporte@podosystem.es y te ayudamos.',
+  limite_dia: 'Has llegado al máximo de preguntas de hoy. Mañana puedes seguir, o escribe a soporte@podosystem.es.',
   ocupado: 'El asistente está muy ocupado ahora mismo. Prueba dentro de un minuto.',
-  error_api: 'No he podido contestar ahora. Prueba de nuevo en un momento o escribe a soporte por WhatsApp.',
-  rechazada: 'No puedo contestar a eso. Si es una duda sobre PodoSystem, escribe a soporte por WhatsApp.',
-  sin_respuesta: 'No he podido contestar ahora. Prueba a preguntarlo de otra forma o escribe a soporte por WhatsApp.',
+  error_api: 'No he podido contestar ahora. Prueba de nuevo en un momento o escribe a soporte@podosystem.es.',
+  rechazada: 'No puedo contestar a eso. Si es una duda sobre PodoSystem, escribe a soporte@podosystem.es.',
+  sin_respuesta: 'No he podido contestar ahora. Prueba a preguntarlo de otra forma o escribe a soporte@podosystem.es.',
 };
 
 function asegurarTablas(db) {
