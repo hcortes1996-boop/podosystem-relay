@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T19:07:22.225Z",
+ "generado": "2026-11-30T19:26:54.705Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -1593,7 +1593,7 @@
     "¿qué IVA pongo?",
     "la factura dice exento, ¿está bien?"
    ],
-   "texto": "Las facturas de PodoSystem salen **siempre como exentas de IVA**: muestran **Base imponible**, una línea **IVA (exento art. 20.1.3 LIVA)** a 0 € y, al pie, la nota «Retribución exenta de IVA en virtud del artículo 20.1.3 de la Ley 37/1992…».\n\n**No hay ningún campo para poner IVA** ni para elegir otro tipo. Todos los conceptos de la factura salen con esa exención.\n\nSi te preguntas si algo que vendes (plantillas, productos, cremas…) debería llevar IVA, **eso es una pregunta para tu gestoría o asesor fiscal**, no para el programa. Si te dicen que necesitas facturar con IVA, escribe a soporte."
+   "texto": "Las facturas de PodoSystem salen **siempre como exentas de IVA**: muestran **Base imponible**, una línea **IVA (exento art. 20.1.3 LIVA)** a 0 € y, al pie, la nota «Operación exenta de IVA en virtud del artículo 20.1.3 de la Ley 37/1992…».\n\n**No hay ningún campo para poner IVA** ni para elegir otro tipo. Todos los conceptos de la factura salen con esa exención.\n\nSi te preguntas si algo que vendes (plantillas, productos, cremas…) debería llevar IVA, **eso es una pregunta para tu gestoría o asesor fiscal**, no para el programa. Si te dicen que necesitas facturar con IVA, escribe a soporte."
   },
   {
    "id": "03-018",
