@@ -1,6 +1,6 @@
 {
- "generado": "2026-11-30T16:25:09.252Z",
- "version": "3.14.3",
+ "generado": "2026-11-30T18:36:23.834Z",
+ "version": "3.14.4",
  "temas": [
   {
    "id": "01-001",
@@ -2348,7 +2348,7 @@
     "Me dice que la clave debe tener 12 caracteres",
     "¿Cada cuánto se hacen las copias?"
    ],
-   "texto": "Se hace una sola vez.\n\n1. Engranaje → grupo **Sistema** → **☁️ Backup en nube**. La primera vez sale directamente el formulario.\n2. En **Frecuencia de backup automático** elige **Diaria** (lo normal), **Cada 12h** o **Semanal**.\n3. En **Hora de la copia** pon una hora en la que no pases consulta (por defecto, las 14:00). Si a esa hora PodoSystem está cerrado, la copia se hace al abrirlo.\n4. En **Clave de cifrado personal**, escribe la clave en **Clave (mínimo 12 caracteres)** y repítela en **Confirmar clave**.\n5. Pulsa **☁️ Activar backup automático**.\n6. Sale un aviso: «Esta contraseña es lo ÚNICO que abre tus copias…». Léelo y acepta si la tienes apuntada.\n\nErrores habituales: «La clave de cifrado debe tener al menos 12 caracteres.» y «Las claves de cifrado no coinciden.»\n\n💡 Elige una contraseña que recuerdes de memoria y apúntala en papel o en un gestor de contraseñas, **fuera del ordenador**."
+   "texto": "Se hace una sola vez.\n\n1. Engranaje → grupo **Sistema** → **☁️ Backup en nube**. La primera vez sale directamente el formulario.\n2. En **Frecuencia de backup automático** elige **Diaria** (lo normal), **Cada 12h** o **Semanal**.\n3. En **Hora de la copia** pon una hora en la que no pases consulta (por defecto, las 14:00). Si a esa hora PodoSystem está cerrado, la copia empieza sola **a los 5 minutos de abrirlo** (no hace falta pulsar nada).\n4. En **Clave de cifrado personal**, escribe la clave en **Clave (mínimo 12 caracteres)** y repítela en **Confirmar clave**.\n5. Pulsa **☁️ Activar backup automático**.\n6. Sale un aviso: «Esta contraseña es lo ÚNICO que abre tus copias…». Léelo y acepta si la tienes apuntada.\n\n**El aviso de arriba** (desde la 3.14.4): si una copia va con retraso, dice a qué hora empieza sola; mientras se hace pone «Haciendo la copia de seguridad», y al terminar **se quita solo**. No hace falta cerrarlo. (Hasta la 3.14.3 se quedaba puesto hasta media hora después de terminar la copia, y había que cerrarlo con «Recordar mañana».)\n\nErrores habituales: «La clave de cifrado debe tener al menos 12 caracteres.» y «Las claves de cifrado no coinciden.»\n\n💡 Elige una contraseña que recuerdes de memoria y apúntala en papel o en un gestor de contraseñas, **fuera del ordenador**."
   },
   {
    "id": "04-028",
