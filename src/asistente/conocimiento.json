@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T22:14:14.641Z",
+ "generado": "2026-11-30T22:49:45.841Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -1320,9 +1320,11 @@
     "¿puedo apuntar citas sin internet?",
     "el móvil sin conexión, ¿guarda las citas?",
     "fuera de la clínica sin internet",
-    "me sale cambios pendientes de sincronizar"
+    "me sale cambios pendientes de sincronizar",
+    "no tengo wifi en la clínica, ¿funciona el móvil?",
+    "trabajo sin wifi y sin web de citas"
    ],
-   "texto": "- En la WiFi de la clínica, arriba pone **🟢 Conectado al PC**.\n- Si tienes **Citas Web activadas**, la **agenda** del móvil funciona también fuera de la clínica: arriba pone **📡 Fuera de la clínica — por internet** (en móviles sin actualizar puede poner todavía «📡 Modo remoto — Railway»: es lo mismo; Railway es el nombre del servidor de internet). Puedes consultar y apuntar citas, y se pasan al ordenador cuando está encendido.\n- Sin conexión, el móvil enseña lo último que vio: **📵 Sin conexión — mostrando caché**.\n- **Sin ninguna conexión también se pueden apuntar, mover y anular citas.** Se guardan en el móvil (al apuntar sale «📱 Sin conexión. Cita guardada. Se enviará al PC al reconectar.») y en la agenda aparece **⏳ N cambios pendientes de sincronizar**. Se envían solas al volver la conexión, o pulsando **Sincronizar** en esa franja. Ojo: el móvil no sabe si mientras tanto alguien ha cogido esa hora; cuando se sincronice, conviene mirarlo en la agenda del ordenador.\n\nLas fichas, las fotos y las firmas necesitan estar en la clínica. Fuera de ella tampoco se pueden crear fichas nuevas: la cita entra **🆕 SIN FICHA** y se resuelve en el ordenador."
+   "texto": "- En la WiFi de la clínica, arriba pone **🟢 Conectado al PC**.\n- Si tienes **Citas Web activadas**, la **agenda** del móvil funciona también fuera de la clínica: arriba pone **📡 Fuera de la clínica — por internet** (en móviles sin actualizar puede poner todavía «📡 Modo remoto — Railway»: es lo mismo; Railway es el nombre del servidor de internet). Puedes consultar y apuntar citas, y se pasan al ordenador cuando está encendido.\n- El móvil habla con el ordenador por la **red de la clínica** (la WiFi del mismo router; el ordenador puede ir por cable). **Sin esa WiFi y sin Citas Web, el móvil no puede hablar con el ordenador**: solo enseña lo último que vio. Si en la consulta no hay WiFi, la salida es activar Citas Web (va por internet).\n- Sin conexión, el móvil enseña lo último que vio: **📵 Sin conexión — mostrando caché**.\n- **Sin ninguna conexión también se pueden apuntar, mover y anular citas.** Se guardan en el móvil (al apuntar sale «📱 Sin conexión. Cita guardada. Se enviará al PC al reconectar.») y en la agenda aparece **⏳ N cambios pendientes de sincronizar**. Se envían cuando el móvil vuelve a la **WiFi de la clínica** (solas, o pulsando **Sincronizar** en esa franja); con los datos del móvil todavía no se envían. Ojo: el móvil no sabe si mientras tanto alguien ha cogido esa hora; cuando se sincronice, conviene mirarlo en la agenda del ordenador.\n\nLas fichas, las fotos y las firmas necesitan estar en la clínica. Fuera de ella tampoco se pueden crear fichas nuevas: la cita entra **🆕 SIN FICHA** y se resuelve en el ordenador."
   },
   {
    "id": "02-062",
