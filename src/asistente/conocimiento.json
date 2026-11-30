@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T19:53:44.892Z",
+ "generado": "2026-11-30T22:14:14.641Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -1316,9 +1316,13 @@
     "¿qué es modo remoto?",
     "¿qué es Railway?",
     "me sale fuera de la clínica por internet",
-    "me sale sin conexión mostrando caché"
+    "me sale sin conexión mostrando caché",
+    "¿puedo apuntar citas sin internet?",
+    "el móvil sin conexión, ¿guarda las citas?",
+    "fuera de la clínica sin internet",
+    "me sale cambios pendientes de sincronizar"
    ],
-   "texto": "- En la WiFi de la clínica, arriba pone **🟢 Conectado al PC**.\n- Si tienes **Citas Web activadas**, la **agenda** del móvil funciona también fuera de la clínica: arriba pone **📡 Fuera de la clínica — por internet** (en móviles sin actualizar puede poner todavía «📡 Modo remoto — Railway»: es lo mismo; Railway es el nombre del servidor de internet). Puedes consultar y apuntar citas, y se pasan al ordenador cuando está encendido.\n- Sin conexión, el móvil enseña lo último que vio: **📵 Sin conexión — mostrando caché**.\n\nLas fichas, las fotos y las firmas necesitan estar en la clínica. Fuera de ella tampoco se pueden crear fichas nuevas: la cita entra **🆕 SIN FICHA** y se resuelve en el ordenador."
+   "texto": "- En la WiFi de la clínica, arriba pone **🟢 Conectado al PC**.\n- Si tienes **Citas Web activadas**, la **agenda** del móvil funciona también fuera de la clínica: arriba pone **📡 Fuera de la clínica — por internet** (en móviles sin actualizar puede poner todavía «📡 Modo remoto — Railway»: es lo mismo; Railway es el nombre del servidor de internet). Puedes consultar y apuntar citas, y se pasan al ordenador cuando está encendido.\n- Sin conexión, el móvil enseña lo último que vio: **📵 Sin conexión — mostrando caché**.\n- **Sin ninguna conexión también se pueden apuntar, mover y anular citas.** Se guardan en el móvil (al apuntar sale «📱 Sin conexión. Cita guardada. Se enviará al PC al reconectar.») y en la agenda aparece **⏳ N cambios pendientes de sincronizar**. Se envían solas al volver la conexión, o pulsando **Sincronizar** en esa franja. Ojo: el móvil no sabe si mientras tanto alguien ha cogido esa hora; cuando se sincronice, conviene mirarlo en la agenda del ordenador.\n\nLas fichas, las fotos y las firmas necesitan estar en la clínica. Fuera de ella tampoco se pueden crear fichas nuevas: la cita entra **🆕 SIN FICHA** y se resuelve en el ordenador."
   },
   {
    "id": "02-062",
