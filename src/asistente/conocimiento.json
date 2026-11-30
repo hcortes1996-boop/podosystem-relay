@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T19:26:54.705Z",
+ "generado": "2026-11-30T19:31:59.834Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -2260,6 +2260,20 @@
   {
    "id": "04-021",
    "area": "Puesta en marcha, cuenta y sistema",
+   "titulo": "Varias clínicas o sedes",
+   "roles": "—",
+   "desde": null,
+   "disparadores": [
+    "¿Puedo usar PodoSystem en varias clínicas que tengo?",
+    "Tengo dos consultas, ¿necesito dos licencias?",
+    "¿Se comparten los pacientes entre dos sedes?",
+    "¿Puedo ver la agenda de la otra clínica?"
+   ],
+   "texto": "Sí, pero **cada clínica (cada sede) es una instalación aparte**:\n\n- PodoSystem guarda los datos **en el ordenador de la consulta**, y **cada licencia funciona en un ordenador**. Así que cada sede tiene su ordenador principal, su licencia y **sus propios pacientes, agenda y facturas**.\n- Los **otros puestos por Chrome** (Plan Clínica y Red) son para ordenadores **de la misma clínica, en la misma red** (wifi o cable). Desde otra sede no se entra por internet.\n- Hoy **no se comparten las fichas entre sedes**: un paciente que vaya a las dos tendría una ficha en cada una.\n- Cada sede puede tener su propia **web de citas**.\n- Con **Citas Online** activadas, la **agenda** del móvil se ve también fuera de la clínica; las fichas, no.\n\nSi tienes varias sedes, escribe a soporte (soporte@podosystem.es) para ver qué plan y qué licencias te convienen en cada una."
+  },
+  {
+   "id": "04-022",
+   "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Si la licencia caduca: solo lectura",
    "roles": "todos",
    "desde": null,
@@ -2272,7 +2286,7 @@
    "texto": "Tus datos no se pierden. El programa pasa a **solo lectura**: puedes consultarlo todo, pero no añadir ni modificar nada (ni citas, ni visitas, ni facturas, ni documentos nuevos).\n\nVerás la ventana **«Tu licencia ha expirado»** con tres botones:\n1. **🔄 Reactivar en podosystem.es** — renuevas y todo vuelve a funcionar, sin perder nada.\n2. **💾 Exportar todos mis datos** — te llevas tus pacientes, historiales, citas y facturas en hojas de cálculo, y tus documentos en PDF.\n3. **Continuar en modo solo lectura** — sigues consultando. Arriba queda una franja roja «🔒 Modo solo lectura — licencia expirada» con el botón **Reactivar**.\n\nEn solo lectura siguen funcionando: entrar, recuperar la contraseña, exportar, abrir documentos, las copias de seguridad y las actualizaciones.\n\nSi has pagado y te sale esto, puede ser que el ordenador lleve tiempo sin internet (mira el tema siguiente). Si con internet sigue saliendo, escribe a soporte."
   },
   {
-   "id": "04-022",
+   "id": "04-023",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Sin internet: el periodo de gracia",
    "roles": "todos",
@@ -2285,7 +2299,7 @@
    "texto": "PodoSystem trabaja sin internet, pero de vez en cuando necesita comprobar la licencia. Si no puede, sale una franja ámbar: «⚠️ Sin conexión con el servidor de licencias. Período de gracia: N días restantes. Comprueba tu conexión a internet.»\n\n1. Conecta el ordenador a internet.\n2. Cierra y vuelve a abrir PodoSystem (o pulsa el **🔑** de arriba).\n\nSi se acaba el periodo de gracia sin conexión (unas dos semanas desde la última comprobación), el programa pasa a solo lectura y enseña la ventana «Tu licencia ha expirado», aunque la hayas pagado. Al volver a tener internet y abrir el programa, se recupera."
   },
   {
-   "id": "04-023",
+   "id": "04-024",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Cuando se acaba la prueba",
    "roles": "todos",
@@ -2298,7 +2312,7 @@
    "texto": "Al pasar los 60 días sin activar una licencia, al abrir el programa sale **«Tu prueba gratuita ha finalizado»**. Ahí no se entra al programa, pero tus datos siguen intactos. Puedes:\n\n1. **Activar una licencia**: pega la clave y pulsa **✅ Activar licencia**. Vuelves a tenerlo todo como estaba.\n2. **Ver planes y precios →**, para contratar en podosystem.es.\n3. **¿Ya tenías PodoSystem? Recupera tus datos en este ordenador**, si lo que quieres es traer tu licencia de otro equipo.\n4. Abajo, **💾 Exportar todos mis datos**: te llevas todo en hojas de cálculo y PDF, aunque no actives nada."
   },
   {
-   "id": "04-024",
+   "id": "04-025",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "«PC no autorizado» / la licencia está en otro ordenador",
    "roles": "Administrador",
@@ -2312,7 +2326,7 @@
    "texto": "Cada licencia funciona en un ordenador. Hay tres situaciones:\n\n**1. Al abrir sale «PC no autorizado»** («Esta licencia está activada en otro equipo…»).\nSi de verdad has cambiado de ordenador o el viejo se ha estropeado:\n1. Pulsa **💾 Usar esta licencia en este ordenador**.\n2. Sigue los pasos de «Ordenador nuevo: recuperar la licencia y tus datos» (código al correo).\n\n**2. Al activar sale «Esta clave ya está activada en otro PC».**\nDebajo aparece **💾 El otro ordenador ya no existe — pasarla a este**. Púlsalo y sigue el mismo camino.\n\n**3. El ordenador viejo dice «Tu licencia está ahora en otro ordenador».**\nEs lo normal después de pasar la licencia al nuevo: el viejo queda en solo lectura (puedes consultar y exportar, pero se trabaja desde el nuevo). Si no has sido tú quien la ha movido, escribe enseguida a soporte.\n\nDesde la versión 3.14.0, cambiar de wifi, enchufar un cable o usar otra red en el **mismo** ordenador ya no debería provocar «PC no autorizado». Si te pasa en el mismo equipo, actualiza a la última versión; si sigue, escribe a soporte. ⚠️ Una licencia activada antes de la 3.14.0 puede pedirlo una vez más: la salida es la misma, **💾 Usar esta licencia en este ordenador**."
   },
   {
-   "id": "04-025",
+   "id": "04-026",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Copias de seguridad en la nube: qué son",
    "roles": "Administrador",
@@ -2326,7 +2340,7 @@
    "texto": "PodoSystem hace una copia de todo —pacientes, visitas, facturas, citas y los documentos que ha generado— y la guarda **cifrada** en la nube, en la Unión Europea. Cifrada quiere decir que nadie puede leerla sin **tu contraseña de cifrado**, ni siquiera PodoSystem.\n\n- La copia sale sola cada día (o con la frecuencia que elijas), a la hora que pongas.\n- Se guardan las **30 últimas**. La lista lo dice: «Backups en la nube (N/30)». Al llegar a 30, cada copia nueva sustituye a la más antigua.\n- Todo está en Engranaje → **☁️ Backup en nube**."
   },
   {
-   "id": "04-026",
+   "id": "04-027",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Copias durante la prueba gratuita",
    "roles": "Administrador",
@@ -2339,7 +2353,7 @@
    "texto": "Durante la prueba no se suben copias a la nube. En Engranaje → **☁️ Backup en nube** verás «Las copias en la nube se activan con tu licencia» y tres botones:\n\n- **💾 Ir a Exportar** — te lleva a sacar todos tus datos en hojas de cálculo y PDF. Es la forma más fácil de guardarte una copia que puedas abrir.\n- **📂 Abrir esa carpeta** — abre la carpeta donde PodoSystem guarda tus datos. Copiarla entera a un disco externo también te guarda todo.\n- **Ver planes →** — para contratar.\n\nSi estás metiendo datos reales en la prueba, haz una de las dos cosas de vez en cuando."
   },
   {
-   "id": "04-027",
+   "id": "04-028",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Activar las copias de seguridad",
    "roles": "Administrador",
@@ -2353,7 +2367,7 @@
    "texto": "Se hace una sola vez.\n\n1. Engranaje → grupo **Sistema** → **☁️ Backup en nube**. La primera vez sale directamente el formulario.\n2. En **Frecuencia de backup automático** elige **Diaria** (lo normal), **Cada 12h** o **Semanal**.\n3. En **Hora de la copia** pon una hora en la que no pases consulta (por defecto, las 14:00). Si a esa hora PodoSystem está cerrado, la copia empieza sola **a los 5 minutos de abrirlo** (no hace falta pulsar nada).\n4. En **Clave de cifrado personal**, escribe la clave en **Clave (mínimo 12 caracteres)** y repítela en **Confirmar clave**.\n5. Pulsa **☁️ Activar backup automático**.\n6. Sale un aviso: «Esta contraseña es lo ÚNICO que abre tus copias…». Léelo y acepta si la tienes apuntada.\n\n**El aviso de arriba** (desde la 3.14.4): si una copia va con retraso, dice a qué hora empieza sola; mientras se hace pone «Haciendo la copia de seguridad», y al terminar **se quita solo**. No hace falta cerrarlo. (Hasta la 3.14.3 se quedaba puesto hasta media hora después de terminar la copia, y había que cerrarlo con «Recordar mañana».)\n\nErrores habituales: «La clave de cifrado debe tener al menos 12 caracteres.» y «Las claves de cifrado no coinciden.»\n\n💡 Elige una contraseña que recuerdes de memoria y apúntala en papel o en un gestor de contraseñas, **fuera del ordenador**."
   },
   {
-   "id": "04-028",
+   "id": "04-029",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "La contraseña de las copias: por qué no se puede recuperar y cómo verla",
    "roles": "Administrador",
@@ -2367,7 +2381,7 @@
    "texto": "Tus copias van cifradas con tu contraseña **en tu ordenador, antes de salir de él**. Nadie más la tiene: ni PodoSystem ni soporte. Por eso:\n\n- **Si la pierdes, las copias no se pueden abrir. Nunca.** No es que sea complicado: es imposible, ni llamando a soporte ni con la licencia.\n- Si tecleas una contraseña distinta en un ordenador nuevo, las copias antiguas siguen cifradas con la antigua.\n\n**Verla mientras este ordenador funcione** (hazlo hoy, no el día que se rompa):\n1. Engranaje → **☁️ Backup en nube** → **📊 Panel**.\n2. Pulsa el botón **🔑** que hay junto a **🔄 Restaurar**.\n3. Arriba sale «🔑 Tu clave de cifrado: … — Guárdala en un lugar seguro.» durante unos segundos. Apúntala.\n\nTambién la ves en **🖥️ Cambio de ordenador** → **🔑 Ver mi contraseña**.\n\nSi sale «No se pudo recuperar la clave. Es posible que se guardara con otra sesión de Windows.», este ordenador no puede enseñarla (pasa, por ejemplo, después de restaurar en otro equipo). Si la apuntaste al configurarlas, esa es la buena."
   },
   {
-   "id": "04-029",
+   "id": "04-030",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Hacer una copia ahora mismo",
    "roles": "Administrador",
@@ -2381,7 +2395,7 @@
    "texto": "Antes de algo importante —actualizar, cambiar de ordenador, una importación grande— haz una copia a mano:\n\n1. Engranaje → **☁️ Backup en nube** → **📊 Panel**.\n2. Pulsa **☁️ Hacer backup ahora**. El botón enseña el avance mientras trabaja.\n3. Puedes seguir trabajando. Solo **no cierres PodoSystem** hasta que termine.\n\nDebajo del botón te dice lo que tardó la última copia en ese ordenador (por ejemplo, «La última tardó 12 min. Puedes seguir trabajando; no cierres PodoSystem.»). En una clínica con muchas fotos puede tardar bastante: no está colgado.\n\nEn el panel ves también **Último backup** (cuándo), **Espacio usado** y **Tamaño último**. Si la última falló, verás «⚠️ El último backup falló»."
   },
   {
-   "id": "04-030",
+   "id": "04-031",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Cambiar la frecuencia o la hora de las copias, o desactivarlas",
    "roles": "Administrador",
@@ -2394,7 +2408,7 @@
    "texto": "1. Engranaje → **☁️ Backup en nube** → **⚙️ Configurar**.\n2. Cambia la **Frecuencia** o la **Hora de la copia**.\n3. Pulsa **Guardar frecuencia y hora**. Sale «✅ Frecuencia y hora guardadas.»\n\nPara apagarlas o encenderlas: en **📊 Panel**, junto a «Backup activo», pulsa **Desactivar** (o **Activar**). No conviene apagarlas: mientras estén desactivadas, arriba sale el aviso «Las copias de seguridad están desactivadas»."
   },
   {
-   "id": "04-031",
+   "id": "04-032",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Restaurar una copia en este mismo ordenador",
    "roles": "Administrador",
@@ -2408,7 +2422,7 @@
    "texto": "⚠️ Restaurar **sustituye todo** lo que hay ahora —pacientes, historial, configuración y fotos— por lo de la copia. Lo que hayas hecho después de esa copia se pierde. Si dudas, haz antes **☁️ Hacer backup ahora**.\n\n1. Engranaje → **☁️ Backup en nube** → **📊 Panel**.\n2. Pulsa **🔄 Restaurar**. Se abre **🔄 Restaurar backup**.\n3. En **Selecciona un backup**, abre la lista **— elige backup —** y elige la copia por su fecha.\n   (Otra forma: en la lista **Backups en la nube**, más abajo, pasa el ratón por la copia que quieras y pulsa su **Restaurar**.)\n4. Escribe tu **Clave de cifrado**.\n5. Pulsa **Restaurar ahora**.\n6. Sale «✅ Restauración completada…» y **PodoSystem se reinicia solo**. No lo cierres tú ni toques nada.\n\nSi sale «Clave incorrecta o archivo corrupto», la contraseña no es la de las copias. Revisa mayúsculas y minúsculas; no se ha tocado nada y puedes volver a intentarlo."
   },
   {
-   "id": "04-032",
+   "id": "04-033",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Los avisos de copias que salen arriba",
    "roles": "Administrador",
@@ -2422,7 +2436,7 @@
    "texto": "PodoSystem avisa arriba del todo cuando algo va mal con las copias. Los rojos son importantes y no se pueden posponer; los ámbar se pueden dejar para mañana con **Recordar mañana**. Cada aviso trae un botón (**Ver copias**, **Hacer copia ahora**, **Activar copias** o **Configurar copias**) que te lleva al panel.\n\n| Aviso | Qué significa | Qué hacer |\n|---|---|---|\n| «Llevas N días sin copia de seguridad» | La copia no se está haciendo | Pulsa **Hacer copia ahora** y mira si sale bien |\n| «La copia ha fallado N veces seguidas» | Algo impide la copia; el aviso dice el último error | **Ver copias**. Si el error no se entiende, a soporte |\n| «No se ha hecho nunca una copia de seguridad» | Están activadas pero no ha salido ninguna | **Hacer copia ahora** |\n| «Las copias de seguridad no están configuradas» | Falta la contraseña de cifrado | **Configurar copias** |\n| «Las copias de seguridad están desactivadas» / «…están apagadas» | Alguien las apagó, o se apagaron solas | **Activar copias** |\n| «Tienes copias de tu clínica en la nube sin restaurar» | Este ordenador está vacío y en la nube hay copias tuyas | Restáuralas antes de trabajar, o acabarás con los datos en dos sitios |\n| «No se pudo recuperar la contraseña de cifrado de las copias» | Normal después de restaurar en otro ordenador | Vuelve a escribir la misma contraseña (tema siguiente) |\n| «La copia de seguridad va con retraso» | Va tarde, pero no es grave | Nada; si sigue, haz una a mano |\n| «Backup automático fallido» (recuadro rojo con **Ver**) | La última automática falló | Pulsa **Ver** |"
   },
   {
-   "id": "04-033",
+   "id": "04-034",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Volver a escribir o cambiar la contraseña de las copias",
    "roles": "Administrador",
@@ -2435,7 +2449,7 @@
    "texto": "Después de restaurar en otro ordenador puede que te pida otra vez la contraseña. **Escribe la misma de siempre**, no una nueva.\n\n1. Engranaje → **☁️ Backup en nube** → **⚙️ Configurar**.\n2. Abajo, pulsa **Cambiar clave de cifrado**.\n3. Escribe tu contraseña en **Clave** y en **Confirmar clave**.\n4. Pulsa **🔑 Guardar nueva clave**.\n\nSi en ese ordenador ya había copias y escribes una contraseña distinta, PodoSystem la rechaza: «Esta no es la contraseña con la que se cifraron tus copias anteriores…». Es una protección: si la cambiaras, las copias que ya están en la nube no se podrían abrir con la nueva.\n\n⚠️ En un ordenador recién instalado no hay con qué comparar, así que **cualquier contraseña se acepta**. Si ya tenías copias, asegúrate de escribir la misma."
   },
   {
-   "id": "04-034",
+   "id": "04-035",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Cambiar de ordenador (el viejo todavía funciona)",
    "roles": "Administrador",
@@ -2448,7 +2462,7 @@
    "texto": "Es el caso fácil, pero hay tres cosas que solo se pueden hacer en el ordenador viejo antes de apagarlo.\n\n1. En el ordenador **viejo**: Engranaje → **☁️ Backup en nube** → **📊 Panel** → **🖥️ Cambio de ordenador**.\n2. Se abre **«Vas a cambiar de ordenador»** con tres recuadros: 1. Haz una copia ahora · 2. Apunta tu contraseña de cifrado · 3. Ten a mano tu clave de licencia.\n3. **Empieza por el 2 y el 3**, porque el botón de la copia cierra la ventana:\n   - Pulsa **🔑 Ver mi contraseña** y apunta la contraseña de cifrado fuera del ordenador.\n   - Pulsa **Ver mi clave de licencia** y apúntala (también la tienes en el correo de compra).\n4. Ahora pulsa **💾 Hacer copia ahora**. La ventana se cierra y la copia empieza. El recuadro te decía de cuándo era la última: lo que hayas hecho después no viaja si no haces una nueva.\n5. Espera a que la copia termine: en el panel, **Último backup** debe poner la hora de ahora.\n6. Sigue en el ordenador nuevo con el tema «Ordenador nuevo: recuperar la licencia y tus datos».\n\nEl ordenador viejo pasará a solo lectura la próxima vez que compruebe la licencia: podrás consultar y exportar, pero se trabaja desde el nuevo. Así nunca hay dos equipos escribiendo a la vez."
   },
   {
-   "id": "04-035",
+   "id": "04-036",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Ordenador nuevo: recuperar la licencia y tus datos (también si el viejo se ha roto)",
    "roles": "Administrador",
@@ -2462,7 +2476,7 @@
    "texto": "Si el ordenador viejo se ha estropeado, tus datos están en la nube: solo se pierde lo hecho después de la última copia. Necesitas tres cosas: **tu clave de licencia**, **acceso a tu correo registrado** y **tu contraseña de cifrado de las copias**.\n\n1. Instala PodoSystem desde podosystem.es. Si Windows avisa, pulsa **Más información → Ejecutar de todas formas**.\n2. Ábrelo. En la primera pantalla pulsa **¿Ya tenías PodoSystem? Recupera tus datos en este ordenador**. (También sale en «PC no autorizado» como **💾 Usar esta licencia en este ordenador**, y en «Tu prueba gratuita ha finalizado».)\n3. En **Recuperar mis datos**, escribe tu clave de licencia y pulsa **📧 Enviarme el código**.\n4. En **Revisa tu correo**: te llega un código de 6 cifras (mira también en Spam). Caduca en 15 minutos. Escríbelo y pulsa **Confirmar**.\n5. Verás **«✅ Tu licencia ya es de este ordenador»**. Pulsa **Restaurar mi copia →**.\n6. En **Restaurar tu copia** aparecen tus copias; la primera, marcada como «la más reciente», ya va elegida.\n7. Escribe la **Contraseña de cifrado de las copias** y pulsa **🔄 Restaurar ahora**.\n8. Espera («⏳ Descargando y restaurando… puede tardar unos minutos»). Al terminar sale **«Copia restaurada»** y PodoSystem se reinicia solo. **No lo cierres tú.**\n9. Entra con tu usuario y contraseña de siempre. No crees ninguna cuenta: vienen dentro de la copia.\n\nTe llegará además un correo avisando de que la licencia ha cambiado de ordenador. Es normal; si no has sido tú, escribe enseguida a soporte.\n\nSi sale «No se encuentra ninguna copia de tu clínica en la nube», comprueba internet y pulsa **Volver a buscar**. Si sigue igual, escribe a soporte. Si de verdad no tienes copias, en esa misma pantalla tienes **Entrar sin restaurar — no tengo copias que recuperar**.\n\nSi sale «La licencia está activada, pero no se han podido recuperar los datos de tu clínica», puedes entrar, pero no verás tus copias: escribe a soporte."
   },
   {
-   "id": "04-036",
+   "id": "04-037",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Después de restaurar en el ordenador nuevo",
    "roles": "Administrador",
@@ -2475,7 +2489,7 @@
    "texto": "1. Comprueba que están tus pacientes, las citas de esta semana y las últimas facturas, y abre alguna foto y algún documento.\n2. Haz una copia nueva: Engranaje → **☁️ Backup en nube** → **☁️ Hacer backup ahora**. Así confirmas que este ordenador ya guarda las copias.\n3. Si sale el aviso de que no se pudo recuperar la contraseña de cifrado, vuelve a escribir **la misma** (tema «Volver a escribir o cambiar la contraseña de las copias»).\n4. Si usas la app del móvil, puede que tengas que volver a conectarla con el PIN que enseña **Servidor activo**: algunas claves están atadas al ordenador y se renuevan al cambiar de equipo.\n5. Citas Online sigue funcionando: tu web de reservas no cambia."
   },
   {
-   "id": "04-037",
+   "id": "04-038",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Exportar todos tus datos (exportación completa)",
    "roles": "Administrador",
@@ -2489,7 +2503,7 @@
    "texto": "Tus datos son tuyos y te los puedes llevar cuando quieras, en un formato que se abre sin PodoSystem.\n\n1. Engranaje → grupo **Datos** → **📤 Exportar datos**.\n2. En **💾 Exportación completa — todo, para llevártelo**, pulsa **💾 Exportar todos mis datos**.\n3. Elige la carpeta donde dejarlo (un disco externo, por ejemplo).\n4. Espera («⏳ Exportando… no cierres el programa»).\n5. Sale «✅ Tus datos están en: …» con cuántas tablas y documentos, y se abre la carpeta.\n\nDentro hay hojas de cálculo (CSV, que abre Excel) con pacientes, historiales, citas, facturas, autoclave… y todos tus documentos en PDF (facturas, consentimientos, RGPD, informes). Cumple con el derecho de portabilidad del RGPD.\n\nEl mismo botón está en la ventana de licencia caducada y en la de prueba finalizada. No funciona desde Chrome: se hace en el ordenador de la consulta.\n\n⚠️ Exportar **no** es una copia de seguridad: no se puede «restaurar» en PodoSystem. Para eso están las copias en la nube.\n\nSi sale «No se ha podido exportar…», no borres nada del ordenador y escribe a soporte."
   },
   {
-   "id": "04-038",
+   "id": "04-039",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "El Excel rápido",
    "roles": "Administrador",
@@ -2504,7 +2518,7 @@
    "texto": "Para consultar algo en Excel o pasárselo a tu gestoría, sin documentos:\n\n1. Engranaje → **📤 Exportar datos**.\n2. En **📊 Excel rápido**, pulsa **📊 Exportar todo a Excel**.\n3. Se guarda en tu carpeta de **Descargas** un archivo «PodoSystem_Exportacion_» con la fecha.\n\nLleva una hoja de pacientes, otra con el historial de visitas, otra de facturas y otra con las citas de la agenda. Al terminar te dice cuántos de cada («✅ Exportación completada»).\n\n- Como está en la Configuración, solo lo hace el Administrador, y lleva **todas las facturas de la clínica**, de todos los podólogos.\n- En la hoja de pacientes, la columna **RGPD** dice «Sí (firma digital)» si el paciente firmó la protección de datos en el móvil o la tablet, «Sí» si se marcó en papel y «No» si no hay nada. (Hasta la 3.14.3 los firmados en el móvil salían como «No».)\n\n💡 Los botones de exportar a Excel de **💰 Facturación** y **Estadísticas** son otros: ahí cada usuario exporta solo las facturas que ve en pantalla (un podólogo que factura por su cuenta, en el Plan Red, solo las suyas). Ver el área de facturación."
   },
   {
-   "id": "04-039",
+   "id": "04-040",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Las actualizaciones automáticas",
    "roles": "todos",
@@ -2518,7 +2532,7 @@
    "texto": "PodoSystem mira solo si hay una versión nueva al abrirse y cada pocas horas, y la descarga en segundo plano sin interrumpirte. **Tú decides cuándo se instala**: cerrar el programa no la instala.\n\n1. Mientras descarga, arriba sale «🔄 Descargando vX…» con el porcentaje.\n2. Cuando está lista, sale una franja verde: «Hay una actualización disponible (vX). Pulsa «Reiniciar ahora» para instalarla; tarda menos de un minuto.»\n3. Termina lo que estés haciendo y guarda.\n4. Pulsa **Reiniciar ahora**. El botón cambia a «Cerrando para instalar…»: es normal.\n5. PodoSystem se cierra, se instala y se vuelve a abrir solo.\n\nAl actualizar no se tocan tus datos.\n\n💡 Mejor al terminar la jornada, no con un paciente delante. Si tienes varios ordenadores, actualízalos el mismo día."
   },
   {
-   "id": "04-040",
+   "id": "04-041",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Buscar actualizaciones a mano y ver qué versión tienes",
    "roles": "Administrador",
@@ -2531,7 +2545,7 @@
    "texto": "1. Engranaje → grupo **Sistema** → **🔄 Actualizaciones**.\n2. Arriba ves la **Versión instalada** (por ejemplo, v3.14.3).\n3. Pulsa **🔍 Buscar actualizaciones**. Puede decir:\n   - «✅ Tu aplicación está actualizada (vX).»\n   - «⬇️ Hay una versión nueva (vX). Se está descargando…» → cuando termine, sale **Reiniciar ahora**.\n   - «❌ No se ha podido comprobar si hay versiones nuevas.» seguido de una frase que dice el motivo (por ejemplo, «Este ordenador no tiene conexión a internet ahora mismo…») → haz lo que dice esa frase y vuelve a probar. Si se repite, a soporte (ver «Mensajes de conexión»).\n\nDebajo hay un recuadro técnico con un campo para pegar un código. **No lo toques** salvo que soporte te lo pida."
   },
   {
-   "id": "04-041",
+   "id": "04-042",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "La actualización no se instala",
    "roles": "todos",
@@ -2544,7 +2558,7 @@
    "texto": "Si al reiniciar la versión no cambia, sale una franja ámbar: «No se pudo instalar la actualización vX.» con dos botones:\n\n1. **Reintentar** — vuelve a intentarlo. Casi siempre entra a la segunda.\n2. **Mostrar el instalador** — abre la carpeta con el instalador ya descargado. Cierra PodoSystem del todo y ábrelo tú con doble clic. Tus datos no se tocan.\n\nCasi siempre es el antivirus, que está revisando un archivo del programa justo cuando hay que sustituirlo. Si se repite, escribe a soporte."
   },
   {
-   "id": "04-042",
+   "id": "04-043",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Mensajes de conexión: «Este ordenador no tiene conexión a internet…» y similares",
    "roles": "todos (el registro lo mira el Administrador o soporte)",
@@ -2559,7 +2573,7 @@
    "texto": "Cuando PodoSystem no puede hablar por internet con sus servidores (Citas Web y la agenda por internet, comprobar actualizaciones y otras pantallas que dependen de internet), ya no enseña códigos técnicos ni textos en inglés: dice qué pasa en una frase normal. El detalle técnico se guarda aparte para soporte.\n\n| Lo que ves | Qué significa | Qué hacer |\n|---|---|---|\n| «Este ordenador no tiene conexión a internet ahora mismo. Comprueba el wifi o el cable y vuelve a intentarlo.» | El ordenador está sin internet | Revisa el wifi o el cable y vuelve a probar |\n| «No se encuentra el servidor… Casi siempre es la conexión a internet» | Internet falla o va a medias | Espera un momento y vuelve a probar |\n| «…ha tardado demasiado en contestar» | Internet va muy lento o el servidor tarda | Vuelve a probar en un momento |\n| «No se ha podido conectar con…» | La conexión se ha cortado | Vuelve a probar en un momento |\n| «La conexión segura con … ha fallado. Suele ser un antivirus o un proxy…» | Un antivirus o la red de la clínica están revisando el tráfico | Si se repite, a soporte |\n| «…no ha aceptado la conexión (permiso denegado, código 401)» (o 403) | El servidor rechaza la conexión | A soporte, diciendo el código |\n| «…está recibiendo demasiadas peticiones. Espera un par de minutos…» | Muchas peticiones seguidas | Espera dos minutos y vuelve a probar |\n| «…está teniendo un problema ahora mismo» | Fallo en el servidor, no en tu ordenador | Vuelve a probar en unos minutos |\n\nEn **🌐 Citas Web → Reservas**, si falla, sale «❌ No se han podido cargar las reservas.» con una de esas frases y «Lo que ves puede no estar al día.». En **🔄 Actualizaciones → 🔍 Buscar actualizaciones**, «❌ No se ha podido comprobar si hay versiones nuevas.» con la frase.\n\n**Para soporte: el registro `red_errores.log`.** Cada vez que sale uno de estos mensajes, el error original se apunta en el ordenador de la consulta, en la carpeta de datos de PodoSystem:\n1. Abre el Explorador de archivos de Windows.\n2. En la barra de direcciones de arriba escribe `%APPDATA%\\podosystem` y pulsa Intro.\n3. Ahí está **red_errores.log** (y, si ha crecido mucho, el anterior, **red_errores.log.1**). Cada línea lleva la fecha, la hora y qué estaba intentando el programa.\n\nEse fichero **no lleva contraseñas ni claves**: el programa las tapa antes de escribirlo, así que se puede mandar a soporte@podosystem.es tal cual. El asistente no debe pedir que se pegue aquí: se envía a soporte."
   },
   {
-   "id": "04-043",
+   "id": "04-044",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "«Servidor activo»: para qué sirve",
    "roles": "todos",
@@ -2573,7 +2587,7 @@
    "texto": "Abajo, en la barra de estado, está el botón verde **Servidor activo** con la dirección del ordenador. Es lo que permite que el móvil y los otros puestos trabajen con este ordenador. Al pulsarlo se abre **Servidor Activo — Puerto N** con:\n\n- **IP del PC en la red local**, con **📋** para copiarla.\n- **📱 App móvil (APK)**: la **IP**, el **Puerto** y el **PIN de acceso** que pide la app, y el botón **📵 Desconectar todos los móviles**. Debajo, **¿Aún no tienes la app en el móvil?** con un código QR para descargarla (o abre podosystem.es/app).\n- **🖥️ PodoSystem web (Chrome)**: la dirección para abrir PodoSystem en otro ordenador de la clínica (planes Clínica y Red). En el Plan Básico sale **🖥️ Otros puestos (Chrome)** explicando que es para un solo puesto.\n\nEl puerto no siempre es el mismo: usa siempre el que enseña este panel. El móvil y el ordenador tienen que estar en la misma WiFi, y el ordenador encendido con PodoSystem abierto."
   },
   {
-   "id": "04-044",
+   "id": "04-045",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "El PIN del móvil: verlo y cambiarlo",
    "roles": "todos los que ven el panel",
@@ -2587,7 +2601,7 @@
    "texto": "1. Pulsa **Servidor activo** (abajo).\n2. En **📱 App móvil (APK)** está el **PIN de acceso**.\n3. Para crear uno nuevo, pulsa **🔄** junto al PIN. Sale el aviso «¿Regenerar el PIN?»; pulsa **🔄 Regenerar PIN**.\n\nSale «✅ Nuevo PIN generado: …». Ojo: **cambiar el PIN no echa a nadie**. El PIN nuevo sirve para conectar móviles a partir de ahora; los que ya estaban conectados siguen funcionando igual. Cámbialo si crees que alguien ajeno lo ha visto y todavía no ha conectado ningún móvil con él.\n\n⚠️ Si has perdido un móvil o alguien que tenía la app deja la clínica, cambiar el PIN **no basta**: usa **📵 Desconectar todos los móviles** (tema siguiente), que está justo debajo."
   },
   {
-   "id": "04-045",
+   "id": "04-046",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Desconectar todos los móviles (móvil perdido o empleado que se va)",
    "roles": "todos los que ven el panel (en el PC de la consulta)",
@@ -2602,7 +2616,7 @@
    "texto": "Sirve para cortar el acceso de la app móvil cuando se ha perdido o robado un móvil, o cuando alguien que tenía la app instalada deja de trabajar en la clínica.\n\n1. En el ordenador de la consulta, pulsa **Servidor activo** (abajo).\n2. En **📱 App móvil (APK)**, debajo del PIN, pulsa **📵 Desconectar todos los móviles**.\n3. Lee el aviso «¿Desconectar TODOS los móviles?» y pulsa **📵 Desconectar**.\n4. Sale «✅ Móviles desconectados» con el **PIN nuevo**. Enséñaselo solo a quien deba volver a conectarse.\n5. En cada móvil que sigáis usando, abre la app: pedirá conectar otra vez. Escribe la IP, el puerto y el **PIN nuevo** que enseña **Servidor activo**.\n\n**Qué pasa al pulsarlo:**\n- **Todos** los móviles conectados a este ordenador dejan de funcionar en el acto, también los buenos. No se puede echar a uno solo: el programa no distingue un móvil de otro.\n- El PIN cambia a la vez, así que el móvil perdido no puede volver a entrar con el de antes.\n- Cada móvil, la próxima vez que hable con el ordenador, **borra todo lo que tenía guardado**: la sesión, los datos que guardaba y la dirección del ordenador. También las citas que hubiera apuntado sin conexión y aún no hubiera enviado: si un móvil bueno tiene algo pendiente, que lo envíe antes de pulsar el botón.\n- Los móviles buenos no pierden nada de la clínica: al volver a entrar con el PIN nuevo lo vuelven a recibir todo del ordenador.\n- **Recepción por Chrome no se ve afectada**: esas personas entran con su usuario y contraseña y siguen dentro.\n- Funciona también con la licencia caducada (en solo lectura).\n\n**Diferencia con cambiar solo el PIN (🔄):** cambiar el PIN solo afecta a los móviles que se conecten a partir de ahora; los que ya estaban dentro siguen entrando. «📵 Desconectar todos los móviles» cambia el PIN **y además** echa a todos los que estaban dentro.\n\n⚠️ **Lo que este botón no corta:** fuera de la clínica, por internet, ese móvil todavía podría ver la agenda. Por eso, si el móvil se ha perdido o te lo han robado, **escribe también a soporte@podosystem.es**. El aviso del programa lo dice."
   },
   {
-   "id": "04-046",
+   "id": "04-047",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Otros puestos desde Chrome (recepción)",
    "roles": "cualquiera con usuario",
@@ -2615,7 +2629,7 @@
    "texto": "Otros ordenadores de la clínica pueden usar PodoSystem sin instalar nada, desde Chrome. Los datos siguen en un solo sitio: el ordenador de la consulta.\n\n1. En el ordenador de la consulta, pulsa **Servidor activo**.\n2. En **🖥️ PodoSystem web (Chrome)**, copia la dirección con **📋**.\n3. En el otro ordenador, conectado a la misma red, ábrela en Chrome y guárdala en favoritos.\n4. Entra con el usuario y la contraseña de esa persona. Cada uno ve lo de su rol.\n\nDesde Chrome no se hacen los usuarios, las copias, importar y exportar, los talonarios, la gestión de podólogos ni activar las citas web: si lo intentas, sale «Solo disponible en el PC Consulta». El ordenador de la consulta tiene que estar encendido y con PodoSystem abierto.\n\nEn el **Plan Básico** no hay otros puestos."
   },
   {
-   "id": "04-047",
+   "id": "04-048",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "La ayuda de los laterales (❓ Ayuda)",
    "roles": "todos",
@@ -2628,7 +2642,7 @@
    "texto": "La ayuda te acompaña a un lado de la pantalla mientras trabajas, y no se cierra sola.\n\n1. Pulsa **❓ Ayuda**, arriba a la derecha.\n2. A la izquierda (o en la pestaña **📑 Índice y buscar**, si la pantalla es estrecha) tienes todos los temas. Pulsa uno para leerlo.\n3. Usa el buscador («Buscar: factura, receta, QR…») escribiendo lo que quieres hacer.\n4. Con **—** la escondes a un lado sin cerrarla; vuelves con la pestaña **❓ Ayuda** del borde.\n\nFunciona como un tutorial: la primera vez que entras en cada pantalla se abre sola con su explicación. Abajo tienes dos casillas para cambiarlo: **Cambiar de tema cuando cambio de pantalla** y **Abrir la ayuda la primera vez que entro en cada pantalla**. Los temas leídos quedan marcados con ✓."
   },
   {
-   "id": "04-048",
+   "id": "04-049",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "El 📖 Manual y las guías",
    "roles": "todos",
@@ -2641,7 +2655,7 @@
    "texto": "El manual completo está dentro del programa, en la pestaña **📖 Manual** del menú de arriba. Lo ven todos los roles y se puede leer o imprimir.\n\nAl final del manual, en **Guías detalladas**, se abren cuatro guías paso a paso: **Guía de primer uso**, **Guía de Citas Online**, **Guía para traer tus pacientes** y **Guía para cambiar de ordenador**."
   },
   {
-   "id": "04-049",
+   "id": "04-050",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Problemas frecuentes que puedes resolver tú",
    "roles": "todos",
@@ -2654,7 +2668,7 @@
    "texto": "- **No me deja guardar nada** → mira si arriba hay una franja roja de solo lectura (licencia caducada o sin internet mucho tiempo). Si es recepción por Chrome y sale «Desde el puesto de recepción no se puede guardar…», hazlo en el ordenador de la consulta.\n- **No veo el engranaje / la Configuración / los usuarios** → has entrado con un usuario que no es Administrador. Cierra sesión (puerta con flecha) y entra con el Administrador.\n- **Una persona del equipo ha olvidado su contraseña** → el Administrador se la cambia en **👥 Gestión de usuarios → Editar**.\n- **El código de recuperación no llega** → mira Spam; durante la prueba no funciona: usa la pregunta de seguridad.\n- **Sale «PC no autorizado» en el mismo ordenador** → actualiza a la última versión; si sigue, **💾 Usar esta licencia en este ordenador** (código al correo).\n- **La copia tarda mucho** → no está colgada; sigue trabajando y no cierres el programa.\n- **Me pide otra vez la contraseña de las copias tras restaurar** → escribe la misma de siempre en **⚙️ Configurar → Cambiar clave de cifrado**.\n- **El móvil no conecta** → misma WiFi, ordenador encendido con PodoSystem abierto, y el puerto y la IP que enseña **Servidor activo** (pueden cambiar).\n- **He perdido un móvil con la app, o alguien que la tenía se ha ido** → **Servidor activo** → **📵 Desconectar todos los móviles**, y los móviles buenos vuelven a entrar con el PIN nuevo. Si es pérdida o robo, avisa también a soporte. Cambiar solo el PIN (🔄) no echa a nadie.\n- **«Este ordenador no tiene conexión a internet…» u otro mensaje de conexión** → revisa internet y vuelve a probar; si se repite, manda a soporte el fichero **red_errores.log** (tema «Mensajes de conexión»).\n- **Un documento avisa de que saldrá «SIN número de colegiado»** → pon el número de esa persona en su usuario (o en Datos de la clínica si es el titular) y vuelve a generarlo.\n- **La actualización no entra** → **Reintentar**; si no, **Mostrar el instalador** con PodoSystem cerrado.\n- **He cambiado de plan y no se nota** → botón **🔑**, y si dice que se ha actualizado, cierra y abre el programa.\n\n---"
   },
   {
-   "id": "04-050",
+   "id": "04-051",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Cuándo mandar a soporte",
    "roles": "",
