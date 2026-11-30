@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T19:31:59.834Z",
+ "generado": "2026-11-30T19:37:18.043Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -2269,7 +2269,7 @@
     "¿Se comparten los pacientes entre dos sedes?",
     "¿Puedo ver la agenda de la otra clínica?"
    ],
-   "texto": "Sí, pero **cada clínica (cada sede) es una instalación aparte**:\n\n- PodoSystem guarda los datos **en el ordenador de la consulta**, y **cada licencia funciona en un ordenador**. Así que cada sede tiene su ordenador principal, su licencia y **sus propios pacientes, agenda y facturas**.\n- Los **otros puestos por Chrome** (Plan Clínica y Red) son para ordenadores **de la misma clínica, en la misma red** (wifi o cable). Desde otra sede no se entra por internet.\n- Hoy **no se comparten las fichas entre sedes**: un paciente que vaya a las dos tendría una ficha en cada una.\n- Cada sede puede tener su propia **web de citas**.\n- Con **Citas Online** activadas, la **agenda** del móvil se ve también fuera de la clínica; las fichas, no.\n\nSi tienes varias sedes, escribe a soporte (soporte@podosystem.es) para ver qué plan y qué licencias te convienen en cada una."
+   "texto": "**Ahora mismo, no: PodoSystem es para una sola clínica.**\n\n- Los datos se guardan **en el ordenador de esa clínica**, y **cada licencia funciona en un ordenador**.\n- Los **otros puestos por Chrome** (Plan Clínica y Red) son para ordenadores **de la misma clínica, en la misma red**. Desde otra sede no se entra.\n- Si tienes dos clínicas, serían **dos instalaciones independientes**, cada una con su licencia y sus propios pacientes, agenda y facturas, **sin nada en común**: ni fichas, ni citas, ni facturación.\n\nConectar varias clínicas es algo que se está estudiando para el futuro. Si te interesa, escríbelo a soporte (soporte@podosystem.es): así sabemos cuántas clínicas lo necesitan."
   },
   {
    "id": "04-022",
