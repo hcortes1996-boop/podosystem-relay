@@ -334,17 +334,28 @@ async function handleCheckoutCompleted(db, session) {
     VALUES (?, ?, ?, ?, 'active', 'stripe', ?, ?, ?)
   `).run(licId, licenseKey, clienteNombre, clienteEmail, suscripcionId, notas, planFinal);
 
-  // 2. Clinica relay
-  const clinicaId = genId(10);
-  const apiKey    = genApiKey();
-  db.prepare('INSERT INTO clinicas (id, nombre, apiKey) VALUES (?, ?, ?)').run(clinicaId, clienteNombre, apiKey);
+  // 2. Clinica relay — la de su PRUEBA si ya tenía una (30-11-2026, ver lib/enlazar-clinica.js).
+  //    Antes se creaba siempre otra: el PC seguía con la de la prueba, que la limpieza cerraba y
+  //    borraba por no tener licencia, y la nueva no la usaba nadie.
+  const { clinicaDePruebaPorEmail, reabrirSiCerradaPorPrueba } = require('../lib/enlazar-clinica');
+  const dePrueba = clinicaDePruebaPorEmail(db, clienteEmail);
+  let clinicaId;
+  if (dePrueba) {
+    clinicaId = dePrueba;
+    const reabierta = reabrirSiCerradaPorPrueba(db, clinicaId);
+    console.log(`[webhook-stripe/checkout]    usa la clínica de su prueba ${clinicaId}${reabierta ? ' (reabierta)' : ''}`);
+  } else {
+    clinicaId = genId(10);
+    db.prepare('INSERT INTO clinicas (id, nombre, apiKey) VALUES (?, ?, ?)').run(clinicaId, clienteNombre, genApiKey());
+  }
   db.prepare('UPDATE licencias SET clinicaId = ? WHERE id = ?').run(clinicaId, licId);
 
   console.log(`[webhook-stripe/checkout] OK licencia=${licenseKey} | plan=${planFinal} | email=${clienteEmail}`);
-  console.log(`[webhook-stripe/checkout]    clinicaId=${clinicaId} | apiKey=${apiKey} | sub=${suscripcionId}`);
+  console.log(`[webhook-stripe/checkout]    clinicaId=${clinicaId} | sub=${suscripcionId}`);
 
-  // 3. Netlify async (no bloquea respuesta)
-  if (process.env.NETLIFY_TOKEN) {
+  // 3. Netlify async (no bloquea respuesta). Solo si la clínica no tiene ya su sitio.
+  const yaTieneSitio = !!(db.prepare('SELECT netlifyId FROM clinicas WHERE id = ?').get(clinicaId) || {}).netlifyId;
+  if (process.env.NETLIFY_TOKEN && !yaTieneSitio) {
     deployClientSite({ clinicaId, nombre: clienteNombre, ciudad: '', direccion: '', telefono: '' })
       .then(result => {
         db.prepare('UPDATE clinicas SET webUrl=?, netlifyId=? WHERE id=?')

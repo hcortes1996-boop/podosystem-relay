@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T19:37:18.043Z",
+ "generado": "2026-11-30T19:53:44.892Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -924,16 +924,17 @@
   {
    "id": "02-033",
    "area": "Agenda y comunicación con pacientes",
-   "titulo": "Activar Citas Web con licencia (código ABCD-1234)",
+   "titulo": "Activar Citas Web con licencia",
    "roles": "Admin, Administrativo",
-   "desde": null,
+   "desde": "3.14.5",
    "disparadores": [
+    "¿cómo activo las citas web?",
     "¿dónde pongo el código de activación?",
-    "no me acepta el código",
-    "¿cómo consigo el código?",
-    "quiero cambiar el código de las citas web"
+    "no tengo código de activación",
+    "he pagado y no me sale la web de citas",
+    "¿se conserva la web de la prueba al pagar?"
    ],
-   "texto": "Se hace **en el ordenador de la consulta**, no desde Chrome.\n\n1. **🌐 Citas Web** → pestaña **🔑 Activación**.\n2. En **Código de activación** escribe el código que te llegó por correo, tal cual, con el guion (forma ABCD-1234).\n3. Pulsa **🚀 Activar sincronización**.\n4. Verás «🎉 ¡Sincronización activada!» y aparecerán las pestañas **📋 Reservas**, **⚙️ Configuración de horario** y **🔗 Enlaces a tu web**.\n5. Pon tu horario y pulsa **💾 Guardar configuración**.\n\n**¿No tienes código?** En la misma pestaña, **🌐 Solicitar alta en podosystem.es**: se abre un formulario con los datos de tu clínica y el código te llega por correo en menos de 24 h.\n\n**No toques «⚙️ Configurar manualmente»**: es para el servicio técnico.\n\nPara volver a la pestaña de activación más tarde (por ejemplo, para cambiar el código): en **🔗 Enlaces a tu web**, al final, el enlace pequeño **⚙️ Ajustes de conexión**. Ahí está **🔄 Cambiar código de activación**. Habla antes con soporte: cambiar la conexión de una web que ya funciona puede dejarla sin reservas."
+   "texto": "Se hace **en el ordenador de la consulta**, no desde Chrome.\n\n**Si empezaste en la prueba gratis y ya activaste allí tu web de citas:** no tienes que hacer nada. Al activar la licencia sigue siendo **la misma web**, con tu horario y tus reservas.\n\n**Si no la tenías:**\n1. **🌐 Citas Web** → pestaña **🔑 Activación**.\n2. Pulsa **🔗 Conectar mi web de citas**. Se conecta con tu licencia: **no hace falta ningún código**.\n3. Aparecerán las pestañas **📋 Reservas**, **⚙️ Configuración de horario** y **🔗 Enlaces a tu web**.\n4. Pon tu horario y pulsa **💾 Guardar configuración**.\n\nSi te dice que tu licencia no tiene web de citas, escribe a soporte (soporte@podosystem.es) y te la activamos.\n\n**Código antiguo (ABCD-1234):** solo si te lo dimos a mano. Está debajo del botón, en «¿Tienes un código de activación antiguo?». En versiones anteriores a la 3.14.5 el botón no existe y la pestaña pide ese código; si no lo tienes, actualiza PodoSystem o escribe a soporte.\n\n**No toques «⚙️ Configurar manualmente»**: es para el servicio técnico."
   },
   {
    "id": "02-034",

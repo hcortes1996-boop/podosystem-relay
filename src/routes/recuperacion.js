@@ -193,6 +193,35 @@ const limiteApiKeyPorLicencia = enTest ? sinLimite : rateLimit({
   message: { ok: false, error: 'Demasiadas solicitudes para esta licencia. Inténtalo dentro de una hora.' },
 });
 
+/**
+ * POST /api/recuperacion/enlazar-clinica   (licenseKey + hardwareId + clinicaId + apiKey)
+ *
+ * El PC con licencia que ya usa una clínica de Citas Web (la de su prueba) la presenta, con su
+ * apiKey como prueba de que es suya, y la licencia pasa a apuntar a ella (30-11-2026). Ver
+ * `lib/enlazar-clinica.js`. Mismo listón que `/api-key`: licencia + su equipo.
+ */
+router.post('/recuperacion/enlazar-clinica', limiteApiKeyPorIP, limiteApiKeyPorLicencia, (req, res) => {
+  const { licenseKey, hardwareId, clinicaId, apiKey } = req.body || {};
+  if (!licenseKey) return res.status(400).json({ ok: false, error: 'licenseKey requerida' });
+  const lic = req.db.prepare('SELECT * FROM licencias WHERE licenseKey = ?').get(licenseKey);
+  if (!lic) return res.status(404).json({ ok: false, error: 'Licencia no encontrada' });
+  if (['blocked', 'revoked', 'revocada', 'cancelada', 'cancelled', 'expired'].includes(String(lic.estado || '').toLowerCase())) {
+    return res.status(403).json({ ok: false, error: 'Licencia no activa' });
+  }
+  // Aquí el equipo es OBLIGATORIO: se cambia a qué clínica apunta una licencia.
+  if (!lic.hardwareId || lic.hardwareId !== hardwareId) {
+    return res.status(403).json({ ok: false, error: 'hardware_mismatch' });
+  }
+  const { enlazarLicencia } = require('../lib/enlazar-clinica');
+  try {
+    const r = enlazarLicencia(req.db, lic, { clinicaId, apiKey });
+    return res.status(r.estado).json(r.cuerpo);
+  } catch (e) {
+    console.error('[recuperacion/enlazar] error:', e.message);
+    return res.status(500).json({ ok: false, error: 'No se pudo enlazar la clínica' });
+  }
+});
+
 router.post('/recuperacion/api-key', limiteApiKeyPorIP, limiteApiKeyPorLicencia, (req, res) => {
   const { licenseKey, hardwareId } = req.body || {};
 
