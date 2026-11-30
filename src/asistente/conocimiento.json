@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T18:52:07.554Z",
+ "generado": "2026-11-30T19:07:22.225Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -124,11 +124,13 @@
    "desde": null,
    "disparadores": [
     "¿qué hay en la ficha del paciente?",
+    "¿cuál es el teléfono de un paciente?",
+    "¿dónde veo el teléfono, el DNI o la dirección de un paciente?",
     "¿dónde veo las fotos del paciente?",
     "¿qué significa el círculo junto a RGPD?",
     "¿dónde están los botones de documentos?"
    ],
-   "texto": "Al abrir un paciente ves su nombre, su DNI y su edad arriba, y la ficha en dos columnas.\n\n**A la izquierda, la información:**\n- **Datos Personales**: DNI (o el tutor, si es menor), dirección, localidad, CP, teléfono y, en amarillo, las observaciones.\n- **Datos Clínicos** (solo perfiles clínicos): anamnesis, diagnóstico y tratamiento. El tratamiento se actualiza solo con el de la última visita.\n- **💰 Pago aplazado** y **📋 Aplazados anteriores**, si paga a plazos (mira el área de Cobros).\n- **🔍 Exploraciones realizadas** (solo perfiles clínicos): una etiqueta por cada exploración de plantilla que tenga (General, Biomecánica, Pie Diabético, Prequirúrgica) con su fecha. Púlsala para verla entera.\n- **📸 Fotos (N/M)**: carrusel. Pasa con **‹ ›** y ponla en grande con **⤢** (o pulsando la foto).\n- **📅 Citas**: sus dos próximas citas.\n\n**A la derecha, los botones:**\n- **Documentación Legal**: **📋 RGPD**; y, para perfiles clínicos, **🔬 Académico** y **📄 Consentimientos**. Junto a RGPD y Académico ves su estado: ✅ firmado, ○ sin firmar, «⏳ firmando…» si está esperando la firma en el móvil.\n- **Clínico**: **Nueva Visita**, **Ver Historial**, **Documentos (N)** y **Nueva Receta**.\n- **Gestión**: **Generar Factura**, **Ver facturas (N)** (solo si tiene alguna), **Próxima Cita**, **WhatsApp** y **Pedir Reseña Google** (solo si pusiste el enlace de reseñas en los Datos de la clínica y el paciente tiene teléfono).\n- **Documentos**: **Informe Clínico**, **Cert. Asistencia** y **Recibo Entrega**.\n\nSi el paciente falta o anula citas, arriba sale un recuadro con sus faltas y anulaciones, y los botones **Poner a cero** e **Impedir reserva web** (o **Volver a permitir**). Eso se explica en el área de Agenda."
+   "texto": "Al abrir un paciente ves su nombre, su DNI y su edad arriba, y la ficha en dos columnas.\n\n**A la izquierda, la información:**\n- **Datos Personales**: DNI (o el tutor, si es menor), dirección, localidad, CP, teléfono y, en amarillo, las observaciones. Para ver el **teléfono** de alguien: búscalo en **Pacientes** («Nombre, DNI o teléfono…»), abre su ficha y está en **Datos Personales**; con **WhatsApp** (bloque Gestión) le escribes directamente.\n- **Datos Clínicos** (solo perfiles clínicos): anamnesis, diagnóstico y tratamiento. El tratamiento se actualiza solo con el de la última visita.\n- **💰 Pago aplazado** y **📋 Aplazados anteriores**, si paga a plazos (mira el área de Cobros).\n- **🔍 Exploraciones realizadas** (solo perfiles clínicos): una etiqueta por cada exploración de plantilla que tenga (General, Biomecánica, Pie Diabético, Prequirúrgica) con su fecha. Púlsala para verla entera.\n- **📸 Fotos (N/M)**: carrusel. Pasa con **‹ ›** y ponla en grande con **⤢** (o pulsando la foto).\n- **📅 Citas**: sus dos próximas citas.\n\n**A la derecha, los botones:**\n- **Documentación Legal**: **📋 RGPD**; y, para perfiles clínicos, **🔬 Académico** y **📄 Consentimientos**. Junto a RGPD y Académico ves su estado: ✅ firmado, ○ sin firmar, «⏳ firmando…» si está esperando la firma en el móvil.\n- **Clínico**: **Nueva Visita**, **Ver Historial**, **Documentos (N)** y **Nueva Receta**.\n- **Gestión**: **Generar Factura**, **Ver facturas (N)** (solo si tiene alguna), **Próxima Cita**, **WhatsApp** y **Pedir Reseña Google** (solo si pusiste el enlace de reseñas en los Datos de la clínica y el paciente tiene teléfono).\n- **Documentos**: **Informe Clínico**, **Cert. Asistencia** y **Recibo Entrega**.\n\nSi el paciente falta o anula citas, arriba sale un recuadro con sus faltas y anulaciones, y los botones **Poner a cero** e **Impedir reserva web** (o **Volver a permitir**). Eso se explica en el área de Agenda."
   },
   {
    "id": "01-010",
