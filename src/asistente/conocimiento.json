@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30T18:36:23.834Z",
+ "generado": "2026-11-30T18:52:07.554Z",
  "version": "3.14.4",
  "temas": [
   {
@@ -1892,7 +1892,7 @@
     "quiero cambiar la posología de un medicamento",
     "no me sale el medicamento al hacer la receta"
    ],
-   "texto": "En el menú de arriba, **Medicamentos** abre la ventana **💊 Medicamentos**, con dos pestañas. Lo ven el administrador, el podólogo y el auxiliar.\n\n**📋 Recetas frecuentes** es la lista de medicamentos que sueles recetar, con su posología. Trae más de cien de podología ya preparados. Al hacer una receta, el medicamento se autocompleta desde aquí.\n\n- **Añadir uno**: en **➕ Añadir Nuevo Medicamento**, rellena **Nombre del Medicamento \\*** y, si quieres, **Posología**, **Instrucciones**, **Duración del Tratamiento** y **Comentarios**. Pulsa **➕ Añadir Medicamento**.\n- **Corregir**: pulsa el lápiz (Editar) de su fila, cambia y pulsa **✓ Guardar Cambios**.\n- **Quitar**: la papelera (Eliminar) de su fila.\n- **Buscar**: el recuadro **🔍 Buscar...**.\n- **📥 Importar CSV** / **📤 Exportar CSV**: cargar o sacar la lista en hoja de cálculo.\n\n(La medicación de la anamnesis —los botones de hipertensión, diabetes, etc.— es otra lista: **⚙️ Configuración → 🏥 Tratamientos → 💊 Medicación**.)"
+   "texto": "En el menú de arriba, **Medicamentos** abre la ventana **💊 Medicamentos**, con dos pestañas. Lo ven el administrador, el podólogo y el auxiliar.\n\n**📋 Recetas frecuentes** es la lista de medicamentos que sueles recetar, con su posología. Trae más de cien de podología ya preparados. Al hacer una receta, el medicamento se autocompleta desde aquí.\n\n- **Añadir uno**: pulsa el botón **➕ Añadir medicamento** que hay encima de la lista (desde la 3.14.5; antes el formulario salía siempre abierto). Se abre **➕ Añadir Nuevo Medicamento**: rellena **Nombre del Medicamento \\*** y, si quieres, **Posología**, **Instrucciones**, **Duración del Tratamiento** y **Comentarios**. Pulsa **➕ Añadir Medicamento**.\n- **Corregir**: pulsa el lápiz (Editar) de su fila; arriba se abre **✏️ Editar Medicamento** con sus datos. Cambia lo que necesites y pulsa **✓ Guardar Cambios** (o **Cancelar**).\n- **Quitar**: la papelera (Eliminar) de su fila.\n- **Buscar**: el recuadro **🔍 Buscar...**.\n- **📥 Importar CSV** / **📤 Exportar CSV**: cargar o sacar la lista en hoja de cálculo.\n\n(La medicación de la anamnesis —los botones de hipertensión, diabetes, etc.— es otra lista: **⚙️ Configuración → 🏥 Tratamientos → 💊 Medicación**.)"
   },
   {
    "id": "03-041",
