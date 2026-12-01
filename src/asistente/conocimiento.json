@@ -1,6 +1,6 @@
 {
- "generado": "2026-11-30T22:49:45.841Z",
- "version": "3.14.4",
+ "generado": "2026-12-01T19:49:52.206Z",
+ "version": "3.14.5",
  "temas": [
   {
    "id": "01-001",
@@ -2646,10 +2646,25 @@
     "¿Dónde está la ayuda?",
     "Se me abre un panel a la derecha cada vez que entro en una pantalla"
    ],
-   "texto": "La ayuda te acompaña a un lado de la pantalla mientras trabajas, y no se cierra sola.\n\n1. Pulsa **❓ Ayuda**, arriba a la derecha.\n2. A la izquierda (o en la pestaña **📑 Índice y buscar**, si la pantalla es estrecha) tienes todos los temas. Pulsa uno para leerlo.\n3. Usa el buscador («Buscar: factura, receta, QR…») escribiendo lo que quieres hacer.\n4. Con **—** la escondes a un lado sin cerrarla; vuelves con la pestaña **❓ Ayuda** del borde.\n\nFunciona como un tutorial: la primera vez que entras en cada pantalla se abre sola con su explicación. Abajo tienes dos casillas para cambiarlo: **Cambiar de tema cuando cambio de pantalla** y **Abrir la ayuda la primera vez que entro en cada pantalla**. Los temas leídos quedan marcados con ✓."
+   "texto": "La ayuda te acompaña a un lado de la pantalla mientras trabajas, y no se cierra sola.\n\n1. Pulsa **❓ Ayuda**, arriba a la derecha.\n2. A la izquierda (o en la pestaña **📑 Índice y buscar**, si la pantalla es estrecha) tienes todos los temas. Pulsa uno para leerlo.\n3. Usa el buscador («Buscar: factura, receta, QR…») escribiendo lo que quieres hacer.\n4. Con **—** la escondes a un lado sin cerrarla; vuelves con la pestaña **❓ Ayuda** del borde.\n\nFunciona como un tutorial: la primera vez que entras en cada pantalla se abre sola con su explicación. Abajo tienes dos casillas para cambiarlo: **Cambiar de tema cuando cambio de pantalla** y **Abrir la ayuda la primera vez que entro en cada pantalla**. Los temas leídos quedan marcados con ✓.\n\nAl pie de cada tema hay un botón **🤖 ¿No lo encuentras? Pregúntale al asistente IA**, que abre el asistente (ver el tema siguiente)."
   },
   {
    "id": "04-049",
+   "area": "Puesta en marcha, cuenta y sistema",
+   "titulo": "El asistente IA (este asistente)",
+   "roles": "todos",
+   "desde": null,
+   "disparadores": [
+    "He quitado el botón del asistente y no sé cómo volver a ponerlo",
+    "¿Dónde está el asistente?",
+    "Ha desaparecido el Asistente IA",
+    "¿Puedo preguntarle por un paciente?",
+    "¿El asistente está en recepción?"
+   ],
+   "texto": "El asistente contesta dudas sobre **cómo se usa PodoSystem**. Está en el ordenador donde está instalado PodoSystem; en el Chrome de recepción no sale.\n\n1. Abajo a la derecha hay un botón flotante con el logo de PodoSystem y el rótulo **Asistente IA**. Púlsalo.\n2. Se abre una ventana en el lateral derecho: «Hazme cualquier pregunta sobre el funcionamiento de PodoSystem». Escribe la duda y pulsa **Preguntar** (o Intro).\n3. Debajo de cada respuesta puedes decir si te ha servido (👍 / 👎). Si no, aparece **✉️ Escribir a soporte con esta pregunta**.\n4. La ✕ de la ventana la cierra; la conversación se guarda hasta que cierras el programa. **Empezar de nuevo** la borra.\n\n**No escribas nombres, DNI, teléfonos ni datos de salud de pacientes**: el programa no deja enviar una pregunta que parezca llevar un DNI, NIE, teléfono o correo.\n\n**Si has escondido el botón** con su ✕ pequeña: abre **❓ Ayuda** y marca abajo **Mostrar el botón del asistente IA**. También puedes abrir el asistente desde la Ayuda con **🤖 ¿No lo encuentras? Pregúntale al asistente IA**. El botón se esconde solo para tu usuario en ese ordenador.\n\nLa Ayuda y el asistente comparten el lado derecho: al abrir uno se cierra el otro. El botón no aparece mientras la Ayuda está abierta."
+  },
+  {
+   "id": "04-050",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "El 📖 Manual y las guías",
    "roles": "todos",
@@ -2662,7 +2677,7 @@
    "texto": "El manual completo está dentro del programa, en la pestaña **📖 Manual** del menú de arriba. Lo ven todos los roles y se puede leer o imprimir.\n\nAl final del manual, en **Guías detalladas**, se abren cuatro guías paso a paso: **Guía de primer uso**, **Guía de Citas Online**, **Guía para traer tus pacientes** y **Guía para cambiar de ordenador**."
   },
   {
-   "id": "04-050",
+   "id": "04-051",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Problemas frecuentes que puedes resolver tú",
    "roles": "todos",
@@ -2675,7 +2690,7 @@
    "texto": "- **No me deja guardar nada** → mira si arriba hay una franja roja de solo lectura (licencia caducada o sin internet mucho tiempo). Si es recepción por Chrome y sale «Desde el puesto de recepción no se puede guardar…», hazlo en el ordenador de la consulta.\n- **No veo el engranaje / la Configuración / los usuarios** → has entrado con un usuario que no es Administrador. Cierra sesión (puerta con flecha) y entra con el Administrador.\n- **Una persona del equipo ha olvidado su contraseña** → el Administrador se la cambia en **👥 Gestión de usuarios → Editar**.\n- **El código de recuperación no llega** → mira Spam; durante la prueba no funciona: usa la pregunta de seguridad.\n- **Sale «PC no autorizado» en el mismo ordenador** → actualiza a la última versión; si sigue, **💾 Usar esta licencia en este ordenador** (código al correo).\n- **La copia tarda mucho** → no está colgada; sigue trabajando y no cierres el programa.\n- **Me pide otra vez la contraseña de las copias tras restaurar** → escribe la misma de siempre en **⚙️ Configurar → Cambiar clave de cifrado**.\n- **El móvil no conecta** → misma WiFi, ordenador encendido con PodoSystem abierto, y el puerto y la IP que enseña **Servidor activo** (pueden cambiar).\n- **He perdido un móvil con la app, o alguien que la tenía se ha ido** → **Servidor activo** → **📵 Desconectar todos los móviles**, y los móviles buenos vuelven a entrar con el PIN nuevo. Si es pérdida o robo, avisa también a soporte. Cambiar solo el PIN (🔄) no echa a nadie.\n- **«Este ordenador no tiene conexión a internet…» u otro mensaje de conexión** → revisa internet y vuelve a probar; si se repite, manda a soporte el fichero **red_errores.log** (tema «Mensajes de conexión»).\n- **Un documento avisa de que saldrá «SIN número de colegiado»** → pon el número de esa persona en su usuario (o en Datos de la clínica si es el titular) y vuelve a generarlo.\n- **La actualización no entra** → **Reintentar**; si no, **Mostrar el instalador** con PodoSystem cerrado.\n- **He cambiado de plan y no se nota** → botón **🔑**, y si dice que se ha actualizado, cierra y abre el programa.\n\n---"
   },
   {
-   "id": "04-051",
+   "id": "04-052",
    "area": "Puesta en marcha, cuenta y sistema",
    "titulo": "Cuándo mandar a soporte",
    "roles": "",
