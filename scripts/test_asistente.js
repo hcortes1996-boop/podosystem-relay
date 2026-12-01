@@ -138,6 +138,10 @@ async function main() {
   db.close();
   console.log(`\n${fallados ? '❌' : '✅'} ${pasados} en verde, ${fallados} en rojo\n`);
   try { fs.unlinkSync(TMP); } catch (_) {}
+  // Un respiro antes de salir, como en test_recuperacion: sin él, `process.exit()` pilla a las
+  // conexiones de `fetch` a medio cerrar y libuv aborta en Windows («UV_HANDLE_CLOSING»): las 29
+  // en verde y el runner lo veía en rojo (01-12-2026).
+  await new Promise(r => setTimeout(r, 300));
   process.exit(fallados ? 1 : 0);
 }
 
