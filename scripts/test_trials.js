@@ -44,6 +44,15 @@ descarga.ultimaDescarga = async () => ({
   version: 'v9.9.9',
 });
 
+// El correo con el enlace (01-12-2026): se intercepta para ver qué se manda, sin enviar nada.
+const Module = require('module');
+const cargaOriginal = Module._load;
+const correos = [];
+Module._load = function (peticion) {
+  if (peticion === '../email') return { sendMail: async (msg) => { correos.push(msg); return { id: 'test' }; } };
+  return cargaOriginal.apply(this, arguments);
+};
+
 require('../src/index.js');
 
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -62,6 +71,23 @@ const BUENO = {
   await new Promise(r => setTimeout(r, 900));
   const db = require('better-sqlite3')(TMP);
   const filas = () => db.prepare('SELECT * FROM trials ORDER BY creadaEn').all();
+
+  console.log('\n── El enlace también llega por correo ──');
+  {
+    const r0 = await registrar({ ...BUENO, email: 'correo@ejemplo.test', nombre: 'Eva <b>' });
+    await new Promise(r => setTimeout(r, 50));
+    const m = correos.find(c => c.to === 'correo@ejemplo.test');
+    ok(r0.status === 200 && !!r0.body.descargaUrl, 'la descarga sigue saliendo en la página');
+    ok(!!m, 'y se manda un correo a quien la pidió');
+    ok(m && m.html.includes('https://github.com/x/y/releases/download/v9.9.9/PodoSystem_v9.9.9.exe'), 'con el enlace de descarga');
+    ok(m && /ordenador con Windows/.test(m.html), 'que dice que se abra en el ordenador, no en el móvil');
+    ok(m && !m.html.includes('<b>') && m.html.includes('Eva &lt;b&gt;'), 'el nombre va escapado');
+    const antes = correos.length;
+    await registrar({ ...BUENO, email: 'sin-permiso@ejemplo.test', aceptaPrivacidad: false });
+    await new Promise(r => setTimeout(r, 50));
+    ok(correos.length === antes, 'sin aceptar la privacidad no se escribe a nadie');
+    db.prepare('DELETE FROM trials').run();
+  }
 
   console.log('\n── Sin consentimiento no se guarda NADA ──');
 

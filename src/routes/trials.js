@@ -117,8 +117,35 @@ router.post('/trial/registrar', limite, async (req, res) => {
     console.error('[trials] no se pudo registrar:', e.message);
   }
 
+  // El enlace, también por correo (01-12-2026). Un interesado escribió «he hecho el cuestionario
+  // pero no me han enviado el correo para la prueba»: la descarga empieza en el navegador y no
+  // había correo. Quien rellena desde el MÓVIL se baja un .exe que allí no sirve y se queda sin
+  // nada. Ahora recibe el enlace para abrirlo en su ordenador. Sin `await`: el correo no puede
+  // retrasar ni impedir la descarga, y si falla se apunta en el log y ya está.
+  sendMail({
+    to: email,
+    subject: 'Tu prueba gratuita de PodoSystem: enlace de descarga',
+    html: plantillaDescarga({ nombre, url, version }),
+  }).then((d) => { if (d) console.log('[trials] enlace de descarga enviado por correo'); })
+    .catch((e) => console.error('[trials] no se pudo enviar el enlace por correo:', e.message));
+
   return res.json({ ok: true, descargaUrl: url, version });
 });
+
+/** El correo con el enlace de la prueba. Lo que importa: abrirlo en el ORDENADOR con Windows. */
+function plantillaDescarga({ nombre, url, version }) {
+  const esc = (s) => String(s || '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  return `<div style="font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:520px;margin:0 auto;color:#1f2937">
+    <h2 style="color:#1E3A5F;margin:0 0 4px">Tu prueba gratuita de PodoSystem</h2>
+    <p>Hola${nombre ? ' ' + esc(nombre) : ''},</p>
+    <p>Gracias por probar PodoSystem. Tienes <strong>60 días gratis con todo incluido</strong>.</p>
+    <p><strong>Abre este correo en el ordenador con Windows</strong> donde vayas a usarlo (en el móvil no funciona) y pulsa:</p>
+    <p style="margin:22px 0"><a href="${esc(url)}" style="background:#2ECC9A;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;display:inline-block">⬇ Descargar PodoSystem${version ? ' ' + esc(version) : ''}</a></p>
+    <p>Cuando termine la descarga, abre el archivo <em>PodoSystem…exe</em> (estará en tu carpeta «Descargas») y sigue los pasos. El programa se actualiza solo a la última versión.</p>
+    <p>¿Dudas? Responde a este correo o escribe a <a href="mailto:soporte@podosystem.es">soporte@podosystem.es</a>.</p>
+    <p style="color:#6b7280;font-size:.9rem">Recibes este mensaje porque has pedido la prueba en podosystem.es. Si no has sido tú, ignóralo: no te volveremos a escribir por esto.</p>
+  </div>`;
+}
 
 // ── T2: la cuenta del trial la lleva el servidor ────────────────────────────
 //
