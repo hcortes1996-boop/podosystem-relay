@@ -64,6 +64,10 @@ function calcularRecordatorios(citas, config, hoy) {
 
   return citas
     .filter(c => c && c.fecha && fechasACubrir.has(c.fecha))
+    // Ni anuladas ni de un día cancelado (03-12-2026): el PC las manda en el snapshot con
+    // `cancelada` para pintarlas en la agenda del móvil, y aquí acababan como recordatorio
+    // —un WhatsApp de «te esperamos mañana» a quien ya se le anuló la cita—.
+    .filter(c => !c.cancelada)
     .filter(c => c.telefono && String(c.telefono).trim());
 }
 
