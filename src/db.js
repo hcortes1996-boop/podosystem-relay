@@ -528,6 +528,42 @@ function initDB() {
     );
   `);
 
+  // Varias consultas (11-12-2026) — consultas del mismo podólogo en sitios distintos.
+  //
+  // Cada consulta sigue siendo una clínica con su PC y SUS pacientes; el grupo solo las
+  // junta para verse los huecos y darse citas. Lo que una consulta manda a otra (nombre y
+  // teléfono de la cita) va cifrado con una clave que solo tienen los PC del grupo: aquí
+  // se guarda el texto cifrado y nada más. Ver routes/grupos.js y docs/idea_varias_sedes.md.
+  //
+  // Las tres tablas tienen columna `clinicaId` a propósito: limpieza-clinicas.js borra
+  // de toda tabla que la tenga, así que una clínica dada de baja sale sola de su grupo.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS grupos (
+      id        TEXT PRIMARY KEY,
+      creadoEn  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    );
+    CREATE TABLE IF NOT EXISTS grupo_miembros (
+      clinicaId TEXT PRIMARY KEY,          -- una consulta, como mucho en un grupo
+      grupoId   TEXT NOT NULL,
+      unidaEn   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_grupo_miembros_grupo ON grupo_miembros(grupoId);
+    CREATE TABLE IF NOT EXISTS grupo_invitaciones (
+      id            TEXT PRIMARY KEY,      -- la parte del código que SÍ viaja al relay
+      grupoId       TEXT NOT NULL,
+      clinicaId     TEXT NOT NULL,         -- quién invitó
+      claveEnvuelta TEXT NOT NULL,         -- la clave del grupo cifrada con el secreto del código
+      pruebaHash    TEXT NOT NULL,         -- sha256 de la prueba que demuestra tener el secreto
+      expiraEn      TEXT NOT NULL,
+      usadaEn       TEXT,
+      usadaPor      TEXT,
+      intentos      INTEGER NOT NULL DEFAULT 0
+    );
+  `);
+  try { db.exec("ALTER TABLE reservas ADD COLUMN origen TEXT"); } catch (_) {}
+  try { db.exec('ALTER TABLE reservas ADD COLUMN desdeClinicaId TEXT'); } catch (_) {}
+  try { db.exec('ALTER TABLE reservas ADD COLUMN cifrado TEXT'); } catch (_) {}
+
   // Pieza 5.0 (datafix automatico) — extraer plan del campo notas para
   // licencias legacy (LemonSqueezy) que tenian "<plan> | Colegiado: NNNN".
   // Idempotente: solo actualiza filas donde plan != primer token de notas.

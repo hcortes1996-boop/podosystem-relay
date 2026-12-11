@@ -1,0 +1,364 @@
+/**
+ * grupos.js — Varias consultas del mismo podólogo (11-12-2026)
+ *
+ *   POST   /api/grupo/invitacion          (X-Api-Key) — crea un código para que otra consulta se una
+ *   POST   /api/grupo/unirse              (X-Api-Key) — se une con ese código
+ *   GET    /api/grupo                     (X-Api-Key) — mi grupo: las consultas y sus podólogos
+ *   DELETE /api/grupo                     (X-Api-Key) — salir del grupo
+ *   GET    /api/grupo/huecos/:clinicaId   (X-Api-Key) — la semana de otra consulta, libre/ocupado
+ *   POST   /api/grupo/cita                (X-Api-Key) — dar una cita en otra consulta
+ *
+ * ── Qué se comparte y qué no ─────────────────────────────────────────────────
+ *
+ * Decidido por Francisco el 11-12-2026: cada consulta tiene SUS pacientes en SU PC; las
+ * consultas no comparten fichas ni historiales. Entre ellas solo viaja lo imprescindible:
+ * los huecos (libre/ocupado, sin nombres, lo mismo que ya ve cualquiera en la web de citas),
+ * los podólogos (nombre y color, también públicos en la web) y la cita que una consulta da
+ * para la otra.
+ *
+ * Esa cita sí lleva nombre y teléfono, y por eso **llega cifrada**: la cifra el PC que la da
+ * con la clave del grupo y solo la descifra el PC que la recibe. El relay la guarda como texto
+ * ilegible hasta que el PC de destino la recoge, y entonces la borra (`/reservas/:id/sincronizar`).
+ *
+ * ── La clave del grupo nunca pasa por aquí ───────────────────────────────────
+ *
+ * El código de invitación tiene dos partes: `id` (lo que el relay ve, para encontrar la
+ * invitación) y `secreto` (que no sale nunca de los dos PC). Del secreto, el PC deriva dos
+ * claves con scrypt: una ENVUELVE la clave del grupo y la otra es la PRUEBA de que quien se
+ * une tiene el código entero. El relay guarda la clave envuelta y el hash de la prueba; con
+ * eso no puede ni desenvolver la clave ni hacerse pasar por una consulta.
+ *
+ * La prueba existe para que no baste con el `id`: sin ella, quien adivinara un id de ocho
+ * letras en la media hora que vive se colaría en el grupo y vería los huecos de las consultas.
+ *
+ * ── Las citas entran por la puerta de siempre ────────────────────────────────
+ *
+ * Una cita dada desde otra consulta es una fila más de `reservas` (`origen = 'grupo'`), así
+ * que el PC de destino la recoge con `/reservas-nuevas`, igual que una reserva web: el mismo
+ * bloqueo atómico, la misma recogida de una en una, el mismo «si no se guardó, no se marca».
+ * Lo que NO hace, a diferencia de la web: ni veto de faltas (quien la da es personal de la
+ * clínica, que decide), ni días mínimos de antelación (se puede dar para hoy).
+ */
+'use strict';
+
+const crypto = require('crypto');
+const router = require('express').Router();
+const auth   = require('../middleware/auth');
+const { helpers } = require('./agenda');
+const { genId } = require('../db');
+
+const MINUTOS_INVITACION = 30;
+const MAX_INTENTOS_INVITACION = 5;
+
+/* ── Utilidades ───────────────────────────────────────────────── */
+
+const grupoDe = (db, clinicaId) =>
+  db.prepare('SELECT grupoId FROM grupo_miembros WHERE clinicaId = ?').get(clinicaId)?.grupoId || null;
+
+const mismoGrupo = (db, a, b) => {
+  const ga = grupoDe(db, a);
+  return !!ga && ga === grupoDe(db, b);
+};
+
+const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+
+/** Comparación en tiempo constante de dos hex de igual longitud. */
+function igualesHex(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+}
+
+const esFecha = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const esHora  = (s) => typeof s === 'string' && /^\d{2}:\d{2}$/.test(s);
+
+/** Fecha y minuto de ahora en España: las horas de la agenda son las de la consulta, no las del servidor. */
+function ahoraEnEspana(ahora = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(ahora).map(x => [x.type, x.value]));
+  const hora = p.hour === '24' ? '00' : p.hour;
+  return { fecha: `${p.year}-${p.month}-${p.day}`, minutos: Number(hora) * 60 + Number(p.minute) };
+}
+
+function leerConfig(db, clinicaId) {
+  const row = db.prepare('SELECT config FROM agenda_config WHERE clinicaId = ?').get(clinicaId);
+  if (!row) return null;
+  try { return JSON.parse(row.config); } catch (_) { return null; }
+}
+
+/** Podólogos ACTIVOS de una consulta, se publiquen o no en su web: quien da la cita es personal. */
+function podologosDe(db, clinicaId) {
+  return db.prepare(`SELECT id, nombre, apellido, color, horarioPublico FROM podologos_publicos
+                      WHERE clinicaId = ? AND activo = 1 ORDER BY orden, nombre`).all(clinicaId);
+}
+
+function horarioPara(cfg, pod) {
+  if (pod && pod.horarioPublico) {
+    try { const h = JSON.parse(pod.horarioPublico); if (h && typeof h === 'object') return h; } catch (_) {}
+  }
+  return cfg.horario || {};
+}
+
+/**
+ * Lo que ocupa un hueco para esta consulta y este podólogo: lo agregado (bloquea a todos),
+ * lo de ese podólogo y las reservas que su PC aún no ha recogido. Mismas tres fuentes que
+ * `/reservar-slot`, en el mismo orden de importancia.
+ */
+function ocupadas(db, clinicaId, podologoId, fecha) {
+  const base = podologoId
+    ? helpers.ocupadasPodologo(db, clinicaId, podologoId, fecha)
+    : db.prepare('SELECT hora, duracion FROM citas_ocupadas WHERE clinicaId = ? AND fecha = ?').all(clinicaId, fecha);
+  const pendientes = db.prepare(`SELECT hora, duracion FROM reservas
+                                  WHERE clinicaId = ? AND fecha = ? AND estado = 'pendiente_pc'
+                                    AND (podologoId IS NULL OR ? IS NULL OR podologoId = ?)`)
+    .all(clinicaId, fecha, podologoId || null, podologoId || null);
+  return [...base, ...pendientes];
+}
+
+/** Último día del que el relay conoce la ocupación de esa consulta (ver ventanaFin en agenda.js). */
+function finDeVentana(cfg, horario, hoyStr) {
+  const hoy = new Date(hoyStr + 'T00:00:00Z');
+  const fin = helpers.ventanaFin(hoy, cfg.diasMax || 14, horario, cfg.ventana);
+  return fin.toISOString().slice(0, 10);
+}
+
+/* ── Invitar y unirse ─────────────────────────────────────────── */
+
+router.post('/grupo/invitacion', auth, (req, res) => {
+  const { claveEnvuelta, pruebaHash } = req.body || {};
+  if (typeof claveEnvuelta !== 'string' || claveEnvuelta.length < 40 || claveEnvuelta.length > 400
+      || typeof pruebaHash !== 'string' || !/^[0-9a-f]{64}$/.test(pruebaHash)) {
+    return res.status(400).json({ ok: false, error: 'Invitación mal formada' });
+  }
+
+  // La primera invitación crea el grupo. Quien invita queda dentro desde ese momento.
+  let grupoId = grupoDe(req.db, req.clinicaId);
+  const id = genId(8).replace(/[-_]/g, 'x').toUpperCase();
+  const expiraEn = new Date(Date.now() + MINUTOS_INVITACION * 60000).toISOString();
+
+  req.db.transaction(() => {
+    if (!grupoId) {
+      grupoId = 'g_' + genId(12);
+      req.db.prepare('INSERT INTO grupos (id) VALUES (?)').run(grupoId);
+      req.db.prepare('INSERT INTO grupo_miembros (clinicaId, grupoId) VALUES (?, ?)').run(req.clinicaId, grupoId);
+    }
+    // Una invitación viva por consulta: la nueva sustituye a la anterior sin usar.
+    req.db.prepare('DELETE FROM grupo_invitaciones WHERE clinicaId = ? AND usadaEn IS NULL').run(req.clinicaId);
+    req.db.prepare(`INSERT INTO grupo_invitaciones (id, grupoId, clinicaId, claveEnvuelta, pruebaHash, expiraEn)
+                    VALUES (?,?,?,?,?,?)`).run(id, grupoId, req.clinicaId, claveEnvuelta, pruebaHash, expiraEn);
+  })();
+
+  console.log(`🏥 [grupo] invitación ${id} de ${req.clinicaId} (grupo ${grupoId})`);
+  res.status(201).json({ ok: true, invitacionId: id, grupoId, expiraEn });
+});
+
+router.post('/grupo/unirse', auth, (req, res) => {
+  const { invitacionId, prueba } = req.body || {};
+  if (typeof invitacionId !== 'string' || typeof prueba !== 'string' || !/^[0-9a-f]{64}$/.test(prueba)) {
+    return res.status(400).json({ ok: false, error: 'Código mal formado' });
+  }
+
+  const inv = req.db.prepare('SELECT * FROM grupo_invitaciones WHERE id = ?').get(invitacionId.trim().toUpperCase());
+  // Un solo mensaje para «no existe», «caducada» y «ya usada»: no se da pista de cuál.
+  const invalida = () => res.status(404).json({ ok: false, error: 'El código no es válido o ha caducado. Pide uno nuevo en la otra consulta.' });
+  if (!inv || inv.usadaEn || new Date(inv.expiraEn) < new Date() || inv.intentos >= MAX_INTENTOS_INVITACION) return invalida();
+
+  if (!igualesHex(sha256(prueba), inv.pruebaHash)) {
+    req.db.prepare('UPDATE grupo_invitaciones SET intentos = intentos + 1 WHERE id = ?').run(inv.id);
+    return invalida();
+  }
+  if (inv.clinicaId === req.clinicaId) {
+    return res.status(409).json({ ok: false, error: 'Ese código es de esta misma consulta: hay que escribirlo en el PC de la otra.' });
+  }
+
+  const actual = grupoDe(req.db, req.clinicaId);
+  if (actual && actual !== inv.grupoId) {
+    return res.status(409).json({ ok: false, error: 'Esta consulta ya está en otro grupo. Sal de él antes de unirte a este.' });
+  }
+
+  req.db.transaction(() => {
+    if (!actual) req.db.prepare('INSERT INTO grupo_miembros (clinicaId, grupoId) VALUES (?, ?)').run(req.clinicaId, inv.grupoId);
+    req.db.prepare('UPDATE grupo_invitaciones SET usadaEn = ?, usadaPor = ? WHERE id = ?')
+      .run(new Date().toISOString(), req.clinicaId, inv.id);
+  })();
+
+  console.log(`🏥 [grupo] ${req.clinicaId} se une al grupo ${inv.grupoId}`);
+  res.json({ ok: true, grupoId: inv.grupoId, claveEnvuelta: inv.claveEnvuelta });
+});
+
+router.get('/grupo', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.json({ ok: true, grupoId: null, yo: req.clinicaId, consultas: [] });
+
+  const filas = req.db.prepare(`SELECT c.id, c.nombre, c.direccion, c.ciudad, c.telefono, m.unidaEn
+                                  FROM grupo_miembros m JOIN clinicas c ON c.id = m.clinicaId
+                                 WHERE m.grupoId = ? ORDER BY m.unidaEn`).all(grupoId);
+  const consultas = filas.map(c => {
+    const cfg = leerConfig(req.db, c.id);
+    return {
+      clinicaId: c.id, nombre: c.nombre, direccion: c.direccion || '', ciudad: c.ciudad || '',
+      telefono: c.telefono || '', unidaEn: c.unidaEn, esEsta: c.id === req.clinicaId,
+      // Sin horario sincronizado no hay huecos que enseñar: el PC de esa consulta no ha
+      // conectado nunca con el relay, o no tiene Citas Web activado.
+      tieneAgenda: !!(cfg && cfg.horario),
+      podologos: podologosDe(req.db, c.id).map(p => ({ id: p.id, nombre: p.nombre, apellido: p.apellido || '', color: p.color })),
+    };
+  });
+  res.json({ ok: true, grupoId, yo: req.clinicaId, consultas });
+});
+
+router.delete('/grupo', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.json({ ok: true, salida: false });
+  req.db.transaction(() => {
+    req.db.prepare('DELETE FROM grupo_miembros WHERE clinicaId = ?').run(req.clinicaId);
+    req.db.prepare('DELETE FROM grupo_invitaciones WHERE clinicaId = ? AND usadaEn IS NULL').run(req.clinicaId);
+    const quedan = req.db.prepare('SELECT COUNT(*) n FROM grupo_miembros WHERE grupoId = ?').get(grupoId).n;
+    if (!quedan) {
+      req.db.prepare('DELETE FROM grupos WHERE id = ?').run(grupoId);
+      req.db.prepare('DELETE FROM grupo_invitaciones WHERE grupoId = ?').run(grupoId);
+    }
+  })();
+  console.log(`🏥 [grupo] ${req.clinicaId} sale del grupo ${grupoId}`);
+  res.json({ ok: true, salida: true });
+});
+
+/* ── Huecos de otra consulta ──────────────────────────────────── */
+
+/**
+ * La semana de otra consulta del grupo, hueco a hueco: libre u ocupado, sin nombres.
+ *
+ * A diferencia de la rejilla de la web: sin días mínimos de antelación (la consulta puede dar
+ * cita para hoy) y con TODOS los podólogos activos, se publiquen o no en la web. Lo que sí se
+ * respeta igual: la ventana de la que el relay conoce la ocupación —más allá no se sabe qué
+ * hay y no se ofrece, que es la lección de agosto— y los días bloqueados.
+ */
+function calcularHuecos(db, clinicaId, { desde, podologoId, duracion, ahora } = {}) {
+  const cfg = leerConfig(db, clinicaId);
+  if (!cfg || !cfg.horario) return { ok: true, dias: [], sinAgenda: true };
+
+  const pods = podologosDe(db, clinicaId);
+  let pod = null;
+  if (podologoId) {
+    pod = pods.find(p => p.id === podologoId);
+    if (!pod) return { ok: false, status: 400, error: 'Ese podólogo no está en esa consulta' };
+  } else if (pods.length > 1) {
+    // Con varios podólogos, «libre» depende de con quién: se exige elegir. Con uno solo, es él.
+    return { ok: false, status: 400, error: 'Elige el podólogo', podologos: pods.map(p => p.id) };
+  } else if (pods.length === 1) {
+    pod = pods[0];
+  }
+
+  const paso = Number(cfg.duracionSlot) || 30;
+  const dur = Math.min(240, Math.max(5, Number(duracion) || paso));
+  const horario = horarioPara(cfg, pod);
+  const { fecha: hoy, minutos: minAhora } = ahoraEnEspana(ahora);
+  const fin = finDeVentana(cfg, horario, hoy);
+  const inicio = esFecha(desde) && desde >= hoy ? desde : hoy;
+
+  const NOMBRES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const dias = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(inicio + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + i);
+    const fecha = d.toISOString().slice(0, 10);
+    const franjas = horario[String(d.getUTCDay())] || [];
+    const enVentana = fecha >= hoy && fecha <= fin;
+    const bloqueada = !!db.prepare('SELECT 1 FROM bloqueos WHERE clinicaId = ? AND fecha = ?').get(clinicaId, fecha);
+
+    let slots = [];
+    if (franjas.length) {
+      const todos = helpers.generarSlots(franjas, paso, dur);
+      if (enVentana && !bloqueada) {
+        const libres = new Set(helpers.slotLibres(todos, ocupadas(db, clinicaId, pod?.id || null, fecha), dur));
+        slots = todos.map(hora => {
+          const pasada = fecha === hoy && helpers.timeToMinutes(hora) <= minAhora;
+          return { hora, libre: libres.has(hora) && !pasada };
+        });
+      } else {
+        slots = todos.map(hora => ({ hora, libre: false, motivo: bloqueada ? 'bloqueado' : 'fuera_ventana' }));
+      }
+    }
+    dias.push({ fecha, nombre: NOMBRES[d.getUTCDay()], trabajado: franjas.length > 0, enVentana, bloqueada, slots });
+  }
+  return { ok: true, dias, duracionSlot: paso, duracion: dur, podologoId: pod?.id || null, ventanaFin: fin };
+}
+
+router.get('/grupo/huecos/:clinicaId', auth, (req, res) => {
+  const destino = req.params.clinicaId;
+  if (!mismoGrupo(req.db, req.clinicaId, destino)) {
+    return res.status(403).json({ ok: false, error: 'Esa consulta no está en tu grupo' });
+  }
+  const r = calcularHuecos(req.db, destino, {
+    desde: req.query.desde, podologoId: req.query.podologoId || null, duracion: req.query.duracion,
+  });
+  if (!r.ok) return res.status(r.status || 400).json(r);
+  res.json(r);
+});
+
+/* ── Dar una cita en otra consulta ────────────────────────────── */
+
+router.post('/grupo/cita', auth, (req, res) => {
+  const { para, fecha, hora, podologoId, cifrado } = req.body || {};
+  if (!para || !esFecha(fecha) || !esHora(hora)) {
+    return res.status(400).json({ ok: false, error: 'Faltan la consulta, el día o la hora' });
+  }
+  // Nombre y teléfono van DENTRO del cifrado; aquí no se aceptan en claro.
+  if (typeof cifrado !== 'string' || cifrado.length < 40 || cifrado.length > 8000) {
+    return res.status(400).json({ ok: false, error: 'La cita tiene que ir cifrada' });
+  }
+  if (para === req.clinicaId) {
+    return res.status(400).json({ ok: false, error: 'Para esta misma consulta, la cita se da en su agenda' });
+  }
+  if (!mismoGrupo(req.db, req.clinicaId, para)) {
+    return res.status(403).json({ ok: false, error: 'Esa consulta no está en tu grupo' });
+  }
+  const destino = req.db.prepare('SELECT id FROM clinicas WHERE id = ? AND activa = 1').get(para);
+  if (!destino) return res.status(404).json({ ok: false, error: 'Esa consulta no está activa' });
+
+  const id = 'res_' + genId(10);
+  try {
+    const resultado = req.db.transaction(() => {
+      // Se recalcula AQUÍ, dentro de la transacción, con la misma función que pintó la
+      // rejilla: la última defensa no puede ser más débil que la pantalla.
+      const h = calcularHuecos(req.db, para, { desde: fecha, podologoId: podologoId || null, duracion: req.body.duracion });
+      if (!h.ok) return { error: h.error, status: h.status || 400 };
+      const dia = h.dias[0];
+      if (!dia || dia.fecha !== fecha) return { error: 'Ese día ya ha pasado', status: 409 };
+      if (!dia.enVentana) return { error: 'Ese día no se puede dar todavía: la otra consulta no ha enviado su agenda hasta esa fecha.', status: 409 };
+      const slot = dia.slots.find(s => s.hora === hora);
+      if (!slot) return { error: 'Esa hora no está en el horario de la otra consulta', status: 409 };
+      if (!slot.libre) return { error: 'Esa hora ya está ocupada. Elige otra.', status: 409 };
+
+      const pod = h.podologoId;
+      // Dónde se bloquea depende de cómo lee la ocupación la WEB de esa consulta, no de
+      // cómo la lee esta pantalla. Sin podólogos publicados, la web solo mira
+      // `citas_ocupadas` (agregada): un bloqueo en `citas_podologo` no lo vería y ofrecería
+      // la misma hora a un paciente. Lo destapó test_grupos.js el 11-12-2026.
+      const webPorPodologo = !!req.db.prepare(
+        'SELECT 1 FROM podologos_publicos WHERE clinicaId = ? AND visibleEnWeb = 1 AND activo = 1').get(para);
+      if (pod && webPorPodologo) {
+        req.db.prepare('INSERT OR IGNORE INTO citas_podologo (clinicaId, fecha, hora, duracion, podologoId) VALUES (?,?,?,?,?)')
+          .run(para, fecha, hora, h.duracion, pod);
+      } else {
+        req.db.prepare('INSERT OR IGNORE INTO citas_ocupadas (clinicaId, fecha, hora, duracion) VALUES (?,?,?,?)')
+          .run(para, fecha, hora, h.duracion);
+      }
+      req.db.prepare(`INSERT INTO reservas (id, clinicaId, fecha, hora, duracion, nombre, telefono, podologoId, origen, desdeClinicaId, cifrado)
+                      VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(id, para, fecha, hora, h.duracion, '🔒', '', pod, 'grupo', req.clinicaId, cifrado);
+      return { ok: true, duracion: h.duracion, podologoId: pod };
+    })();
+
+    if (!resultado.ok) return res.status(resultado.status).json({ ok: false, error: resultado.error });
+    console.log(`🏥 [grupo] cita ${id}: ${req.clinicaId} → ${para} ${fecha} ${hora}`);
+    res.status(201).json({ ok: true, reservaId: id, fecha, hora, duracion: resultado.duracion, podologoId: resultado.podologoId });
+  } catch (e) {
+    console.error('[grupo/cita]', e);
+    res.status(500).json({ ok: false, error: 'No se pudo dar la cita' });
+  }
+});
+
+module.exports = router;
+module.exports.__test__ = { calcularHuecos, ahoraEnEspana };

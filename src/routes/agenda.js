@@ -1380,7 +1380,9 @@ router.put('/reservas/:id/sincronizar', auth, (req, res) => {
 
   // Se borra el token en claro: el PC ya lo tiene y a partir de aquí solo queda el
   // hash. Si el PC lo pierde, `/reservas/:id/regenerar-token` emite uno nuevo.
-  req.db.prepare(`UPDATE reservas SET estado = 'sincronizada', tokenPlano = NULL WHERE id = ?`)
+  // Lo mismo con el cifrado de una cita dada desde otra consulta: el PC ya la tiene en su
+  // agenda y aquí no hace falta guardarla ni siquiera ilegible.
+  req.db.prepare(`UPDATE reservas SET estado = 'sincronizada', tokenPlano = NULL, cifrado = NULL WHERE id = ?`)
     .run(req.params.id);
   res.json({ ok: true });
 });
@@ -1593,4 +1595,11 @@ module.exports = router;
 // Helpers expuestos para scripts/test_agenda_solapes.js
 module.exports.__test__ = {
   haySolape, ventanaFin, sumarDiasHabiles, slotLibres, generarSlots, timeToMinutes,
+};
+
+// Los mismos cálculos los usa routes/grupos.js (dar cita en otra consulta). Una sola
+// aritmética de huecos en todo el relay: si se copiara, la de las consultas acabaría
+// siendo más débil que la de la web, que es justo como nacieron las dobles citas de agosto.
+module.exports.helpers = {
+  haySolape, ventanaFin, slotLibres, generarSlots, ocupadasPodologo, timeToMinutes,
 };
