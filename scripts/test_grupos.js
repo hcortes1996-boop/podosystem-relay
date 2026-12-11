@@ -76,7 +76,7 @@ setTimeout(async () => {
 
   // ── Invitar ──
   const inv = await llamar('POST', '/grupo/invitacion', 'k_A', { claveEnvuelta: ENVUELTA, pruebaHash: sha(PRUEBA) });
-  ok(inv.status === 201 && /^[A-Z0-9x]{8}$/i.test(inv.body.invitacionId || ''), 'la consulta A crea una invitación', JSON.stringify(inv.body));
+  ok(inv.status === 201 && /^[0-9A-HJKMNP-TV-Z]{8}$/.test(inv.body.invitacionId || ''), 'la consulta A crea una invitación', JSON.stringify(inv.body));
   const ID = inv.body.invitacionId;
 
   const malCuerpo = await llamar('POST', '/grupo/invitacion', 'k_A', { claveEnvuelta: 'corta', pruebaHash: 'x' });

@@ -45,7 +45,7 @@ const crypto = require('crypto');
 const router = require('express').Router();
 const auth   = require('../middleware/auth');
 const { helpers } = require('./agenda');
-const { genId } = require('../db');
+const { genId } = require('../db');   // ids internos (grupo, reserva)
 
 const MINUTOS_INVITACION = 30;
 const MAX_INTENTOS_INVITACION = 5;
@@ -134,7 +134,10 @@ router.post('/grupo/invitacion', auth, (req, res) => {
 
   // La primera invitación crea el grupo. Quien invita queda dentro desde ese momento.
   let grupoId = grupoDe(req.db, req.clinicaId);
-  const id = genId(8).replace(/[-_]/g, 'x').toUpperCase();
+  // Base32 de Crockford (sin I, L, O ni U), igual que el secreto que pone el PC: el código
+  // se dicta por teléfono o se copia de una pantalla, y una O por un 0 no debe romperlo.
+  const ALF = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const id = [...crypto.randomBytes(8)].map(b => ALF[b % 32]).join('');
   const expiraEn = new Date(Date.now() + MINUTOS_INVITACION * 60000).toISOString();
 
   req.db.transaction(() => {
@@ -159,7 +162,8 @@ router.post('/grupo/unirse', auth, (req, res) => {
     return res.status(400).json({ ok: false, error: 'Código mal formado' });
   }
 
-  const inv = req.db.prepare('SELECT * FROM grupo_invitaciones WHERE id = ?').get(invitacionId.trim().toUpperCase());
+  const idLeido = invitacionId.trim().toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
+  const inv = req.db.prepare('SELECT * FROM grupo_invitaciones WHERE id = ?').get(idLeido);
   // Un solo mensaje para «no existe», «caducada» y «ya usada»: no se da pista de cuál.
   const invalida = () => res.status(404).json({ ok: false, error: 'El código no es válido o ha caducado. Pide uno nuevo en la otra consulta.' });
   if (!inv || inv.usadaEn || new Date(inv.expiraEn) < new Date() || inv.intentos >= MAX_INTENTOS_INVITACION) return invalida();
