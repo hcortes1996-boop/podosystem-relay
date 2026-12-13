@@ -598,6 +598,27 @@ function initDB() {
       resultado      TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_grupo_ordenes_destino ON grupo_ordenes(clinicaId, hechaEn);
+    -- Paso 3 (13-12-2026): datos cifrados por consulta y tipo (la facturación de cada trimestre).
+    CREATE TABLE IF NOT EXISTS grupo_datos (
+      clinicaId     TEXT NOT NULL,
+      tipo          TEXT NOT NULL,         -- 'facturacion-2026-T4'
+      grupoId       TEXT NOT NULL,
+      cifrado       TEXT NOT NULL,
+      actualizadaEn TEXT NOT NULL,
+      PRIMARY KEY (clinicaId, tipo)
+    );
+    -- Paso 4 (13-12-2026): la ficha que una consulta manda a otra que se la ha pedido. Una vez.
+    CREATE TABLE IF NOT EXISTS grupo_envios (
+      id          TEXT PRIMARY KEY,
+      grupoId     TEXT NOT NULL,
+      para        TEXT NOT NULL,           -- la consulta que la pidió
+      desde       TEXT NOT NULL,
+      ordenId     TEXT NOT NULL,
+      cifrado     TEXT NOT NULL,           -- '' una vez recogida
+      creadaEn    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      recogidaEn  TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_grupo_envios_para ON grupo_envios(para, recogidaEn);
   `);
   try { db.exec("ALTER TABLE reservas ADD COLUMN origen TEXT"); } catch (_) {}
   try { db.exec('ALTER TABLE reservas ADD COLUMN desdeClinicaId TEXT'); } catch (_) {}

@@ -222,6 +222,8 @@ router.delete('/grupo', auth, (req, res) => {
     req.db.prepare('DELETE FROM grupo_agendas WHERE clinicaId = ?').run(req.clinicaId);
     req.db.prepare('DELETE FROM grupo_personas_perfiles WHERE clinicaId = ?').run(req.clinicaId);
     req.db.prepare('DELETE FROM grupo_ordenes WHERE (clinicaId = ? OR desdeClinicaId = ?) AND hechaEn IS NULL').run(req.clinicaId, req.clinicaId);
+    req.db.prepare('DELETE FROM grupo_datos WHERE clinicaId = ?').run(req.clinicaId);
+    req.db.prepare('DELETE FROM grupo_envios WHERE para = ? OR desde = ?').run(req.clinicaId, req.clinicaId);
     limpiarPersonasHuerfanas(req.db, grupoId);
     const quedan = req.db.prepare('SELECT COUNT(*) n FROM grupo_miembros WHERE grupoId = ?').get(grupoId).n;
     if (!quedan) {
@@ -538,6 +540,120 @@ router.post('/grupo/ordenes/:id/hecha', auth, (req, res) => {
   const resultado = String(req.body?.resultado || 'hecha').slice(0, 200);
   const r = req.db.prepare('UPDATE grupo_ordenes SET hechaEn = ?, resultado = ? WHERE id = ? AND clinicaId = ? AND hechaEn IS NULL')
     .run(new Date().toISOString(), resultado, req.params.id, req.clinicaId);
+  res.json({ ok: true, cambiada: r.changes > 0 });
+});
+
+/* ── Paso 3: facturación del grupo (13-12-2026) ──────────────────
+ * Cada consulta sube, cifrada con la clave del grupo, su facturación de cada trimestre (el libro
+ * de facturas y las visitas por mes). El relay no puede leerla: solo la guarda y se la da a las
+ * otras consultas del grupo, para las estadísticas conjuntas y el libro trimestral de la gestoría.
+ * Solo sube quien lo ha activado en su PC; al desactivarlo, su PC la borra de aquí. */
+
+const MAX_DATOS = 1_900_000;           // el cuerpo admite 2 MB
+const TIPO_DATOS = /^facturacion-\d{4}-T[1-4]$/;
+const PREFIJO_DATOS = /^facturacion(-\d{4}(-T[1-4])?)?$/;
+
+router.put('/grupo/datos/:tipo', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.status(409).json({ ok: false, error: 'Esta consulta no está en ningún grupo' });
+  const tipo = String(req.params.tipo || '');
+  if (!TIPO_DATOS.test(tipo)) return res.status(400).json({ ok: false, error: 'Tipo de datos desconocido' });
+  const { cifrado } = req.body || {};
+  if (typeof cifrado !== 'string' || cifrado.length < 40 || cifrado.length > MAX_DATOS) {
+    return res.status(400).json({ ok: false, error: 'Los datos tienen que ir cifrados (y no pasar de 1,9 MB)' });
+  }
+  const ahora = new Date().toISOString();
+  req.db.prepare(`INSERT INTO grupo_datos (clinicaId, tipo, grupoId, cifrado, actualizadaEn) VALUES (?,?,?,?,?)
+                  ON CONFLICT(clinicaId, tipo) DO UPDATE SET grupoId = excluded.grupoId, cifrado = excluded.cifrado, actualizadaEn = excluded.actualizadaEn`)
+    .run(req.clinicaId, tipo, grupoId, cifrado, ahora);
+  res.json({ ok: true, actualizadaEn: ahora });
+});
+
+/** Los de las OTRAS consultas del grupo cuyo tipo empieza por `prefijo` (p. ej. 'facturacion-2026'). */
+router.get('/grupo/datos', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.json({ ok: true, datos: [] });
+  const prefijo = String(req.query.prefijo || '');
+  if (!PREFIJO_DATOS.test(prefijo)) return res.status(400).json({ ok: false, error: 'Prefijo desconocido' });
+  const datos = req.db.prepare(`SELECT d.clinicaId, d.tipo, d.cifrado, d.actualizadaEn FROM grupo_datos d
+                                 JOIN grupo_miembros m ON m.clinicaId = d.clinicaId AND m.grupoId = ?
+                                WHERE d.clinicaId != ? AND d.grupoId = ? AND substr(d.tipo, 1, ?) = ?`)
+    .all(grupoId, req.clinicaId, grupoId, prefijo.length, prefijo);
+  res.json({ ok: true, datos });
+});
+
+/** Dejar de compartir: borra todo lo que esta consulta tenga subido. */
+router.delete('/grupo/datos', auth, (req, res) => {
+  const r = req.db.prepare('DELETE FROM grupo_datos WHERE clinicaId = ?').run(req.clinicaId);
+  res.json({ ok: true, borrados: r.changes });
+});
+
+/* ── Paso 4: llevar la ficha a la otra consulta (13-12-2026) ─────
+ * La consulta donde llega el paciente PIDE su ficha (nombre, teléfono, DNI, cifrados); la otra
+ * la busca en su PC y, si la encuentra sin dudas y tiene activado enviar fichas, la manda cifrada.
+ * El relay solo hace de buzón: no lee ni la petición ni la ficha, y la ficha se borra de aquí en
+ * cuanto la recoge quien la pidió (o a los 7 días si nadie la recoge). */
+
+const MAX_FICHA = 1_900_000;
+const DIAS_ENVIO = 7;
+
+function purgarEnvios(db) {
+  const limite = new Date(Date.now() - DIAS_ENVIO * 86400000).toISOString();
+  db.prepare('DELETE FROM grupo_envios WHERE creadaEn < ?').run(limite);
+}
+
+router.post('/grupo/pedir-ficha', auth, (req, res) => {
+  const { para, cifrado } = req.body || {};
+  if (!para || typeof cifrado !== 'string' || cifrado.length < 40 || cifrado.length > 4000) {
+    return res.status(400).json({ ok: false, error: 'Faltan la consulta o los datos del paciente' });
+  }
+  if (para === req.clinicaId) return res.status(400).json({ ok: false, error: 'La ficha ya está en esta consulta' });
+  if (!mismoGrupo(req.db, req.clinicaId, para)) return res.status(403).json({ ok: false, error: 'Esa consulta no está en tu grupo' });
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  const id = 'ord_' + genId(10);
+  req.db.prepare(`INSERT INTO grupo_ordenes (id, grupoId, clinicaId, desdeClinicaId, tipo, citaId, cifrado) VALUES (?,?,?,?,?,?,?)`)
+    .run(id, grupoId, para, req.clinicaId, 'ficha', id, cifrado);
+  console.log(`🏥 [grupo] ${req.clinicaId} pide una ficha a ${para} (${id})`);
+  res.status(201).json({ ok: true, ordenId: id });
+});
+
+/** Cómo va una petición de ficha: pendiente, o lo que contestó la otra consulta. */
+router.get('/grupo/pedir-ficha/:id', auth, (req, res) => {
+  const o = req.db.prepare("SELECT id, clinicaId, hechaEn, resultado, creadaEn FROM grupo_ordenes WHERE id = ? AND desdeClinicaId = ? AND tipo = 'ficha'")
+    .get(req.params.id, req.clinicaId);
+  if (!o) return res.status(404).json({ ok: false, error: 'Esa petición no existe' });
+  res.json({ ok: true, ordenId: o.id, para: o.clinicaId, hechaEn: o.hechaEn, resultado: o.resultado, creadaEn: o.creadaEn });
+});
+
+router.post('/grupo/envio', auth, (req, res) => {
+  const { ordenId, cifrado } = req.body || {};
+  if (typeof ordenId !== 'string' || typeof cifrado !== 'string' || cifrado.length < 40 || cifrado.length > MAX_FICHA) {
+    return res.status(400).json({ ok: false, error: 'La ficha tiene que ir cifrada (y no pasar de 1,9 MB)' });
+  }
+  // Solo se contesta a una petición hecha a ESTA consulta, y una vez.
+  const o = req.db.prepare("SELECT id, grupoId, desdeClinicaId FROM grupo_ordenes WHERE id = ? AND clinicaId = ? AND tipo = 'ficha'").get(ordenId, req.clinicaId);
+  if (!o) return res.status(404).json({ ok: false, error: 'Nadie ha pedido esa ficha a esta consulta' });
+  if (!mismoGrupo(req.db, req.clinicaId, o.desdeClinicaId)) return res.status(403).json({ ok: false, error: 'Esa consulta ya no está en tu grupo' });
+  if (req.db.prepare('SELECT 1 FROM grupo_envios WHERE ordenId = ?').get(ordenId)) return res.status(409).json({ ok: false, error: 'Esa ficha ya se envió' });
+  purgarEnvios(req.db);
+  const id = 'env_' + genId(10);
+  req.db.prepare('INSERT INTO grupo_envios (id, grupoId, para, desde, ordenId, cifrado) VALUES (?,?,?,?,?,?)')
+    .run(id, o.grupoId, o.desdeClinicaId, req.clinicaId, ordenId, cifrado);
+  console.log(`🏥 [grupo] ${req.clinicaId} envía una ficha a ${o.desdeClinicaId} (${id})`);
+  res.status(201).json({ ok: true, envioId: id });
+});
+
+router.get('/grupo/envios', auth, (req, res) => {
+  purgarEnvios(req.db);
+  const envios = req.db.prepare(`SELECT id, desde, ordenId, cifrado, creadaEn FROM grupo_envios
+                                  WHERE para = ? AND recogidaEn IS NULL ORDER BY creadaEn`).all(req.clinicaId);
+  res.json({ ok: true, envios });
+});
+
+/** Recogida: la ficha se borra del relay en el acto. */
+router.post('/grupo/envios/:id/recogido', auth, (req, res) => {
+  const r = req.db.prepare("UPDATE grupo_envios SET recogidaEn = ?, cifrado = '' WHERE id = ? AND para = ? AND recogidaEn IS NULL")
+    .run(new Date().toISOString(), req.params.id, req.clinicaId);
   res.json({ ok: true, cambiada: r.changes > 0 });
 });
 

@@ -113,6 +113,69 @@ setTimeout(async () => {
   const oM2 = await llamar('GET', '/grupo/ordenes', 'k_M');
   ok(hecha.body.cambiada === true && oM2.body.ordenes.length === 0, 'hecha, deja de salir');
 
+  // ── Paso 3: facturación del grupo ──
+  const fM = await llamar('PUT', '/grupo/datos/facturacion-2026-T4', 'k_M', { cifrado: CIFRADO });
+  ok(fM.status === 200, 'Merino sube su facturación del 4.º trimestre, cifrada');
+  const fMal = await llamar('PUT', '/grupo/datos/pacientes', 'k_M', { cifrado: CIFRADO });
+  ok(fMal.status === 400, 'un tipo de datos desconocido se rechaza');
+  const fClaro = await llamar('PUT', '/grupo/datos/facturacion-2026-T4', 'k_M', { cifrado: 'Ana 40 €' });
+  ok(fClaro.status === 400, 'y algo que no parece cifrado también');
+  const fX = await llamar('PUT', '/grupo/datos/facturacion-2026-T4', 'k_X', { cifrado: CIFRADO });
+  ok(fX.status === 409, 'una consulta sin grupo no sube nada');
+  const f2 = await llamar('GET', '/grupo/datos?prefijo=facturacion-2026', 'k_2');
+  ok(f2.body.datos?.length === 1 && f2.body.datos[0].tipo === 'facturacion-2026-T4' && f2.body.datos[0].cifrado === CIFRADO,
+     'Consulta 2 baja la de Merino por año');
+  const fMm = await llamar('GET', '/grupo/datos?prefijo=facturacion', 'k_M');
+  ok(fMm.body.datos?.length === 0, 'Merino no se baja la suya');
+  const fOtro = await llamar('GET', '/grupo/datos?prefijo=facturacion-2025', 'k_2');
+  ok(fOtro.body.datos?.length === 0, 'el prefijo filtra por año');
+  const fRaro = await llamar('GET', "/grupo/datos?prefijo=x' OR 1=1", 'k_2');
+  ok(fRaro.status === 400, 'un prefijo raro se rechaza');
+  const fXg = await llamar('GET', '/grupo/datos?prefijo=facturacion', 'k_X');
+  ok(fXg.body.datos?.length === 0, 'una consulta de fuera no ve nada');
+  const fBorra = await llamar('DELETE', '/grupo/datos', 'k_M');
+  const f2b = await llamar('GET', '/grupo/datos?prefijo=facturacion', 'k_2');
+  ok(fBorra.body.borrados === 1 && f2b.body.datos.length === 0, 'dejar de compartir la borra del relay');
+  await llamar('PUT', '/grupo/datos/facturacion-2026-T3', 'k_2', { cifrado: CIFRADO });
+
+  // ── Paso 4: pedir y enviar una ficha ──
+  const pide = await llamar('POST', '/grupo/pedir-ficha', 'k_2', { para: 'merino', cifrado: CIFRADO });
+  ok(pide.status === 201 && pide.body.ordenId, 'Consulta 2 pide a Merino una ficha');
+  const pideFuera = await llamar('POST', '/grupo/pedir-ficha', 'k_X', { para: 'merino', cifrado: CIFRADO });
+  ok(pideFuera.status === 403, 'una consulta de fuera no puede pedirla');
+  const pideClaro = await llamar('POST', '/grupo/pedir-ficha', 'k_2', { para: 'merino', cifrado: 'Ana' });
+  ok(pideClaro.status === 400, 'la petición va cifrada');
+  const oF = await llamar('GET', '/grupo/ordenes', 'k_M');
+  ok(oF.body.ordenes?.some(o => o.tipo === 'ficha' && o.id === pide.body.ordenId && o.desdeClinicaId === 'cons2'), 'Merino ve la petición');
+  const estado1 = await llamar('GET', '/grupo/pedir-ficha/' + pide.body.ordenId, 'k_2');
+  ok(estado1.body.hechaEn === null, 'mientras, la petición sale pendiente');
+  const estadoAjeno = await llamar('GET', '/grupo/pedir-ficha/' + pide.body.ordenId, 'k_M');
+  ok(estadoAjeno.status === 404, 'y solo la consulta que la pidió ve cómo va');
+  const envia2 = await llamar('POST', '/grupo/envio', 'k_2', { ordenId: pide.body.ordenId, cifrado: CIFRADO });
+  ok(envia2.status === 404, 'quien la pidió no puede contestarse a sí misma');
+  const envia = await llamar('POST', '/grupo/envio', 'k_M', { ordenId: pide.body.ordenId, cifrado: CIFRADO });
+  ok(envia.status === 201, 'Merino la envía, cifrada');
+  const enviaOtra = await llamar('POST', '/grupo/envio', 'k_M', { ordenId: pide.body.ordenId, cifrado: CIFRADO });
+  ok(enviaOtra.status === 409, 'una sola vez');
+  await llamar('POST', `/grupo/ordenes/${pide.body.ordenId}/hecha`, 'k_M', { resultado: 'enviada' });
+  const estado2 = await llamar('GET', '/grupo/pedir-ficha/' + pide.body.ordenId, 'k_2');
+  ok(estado2.body.resultado === 'enviada' && !!estado2.body.hechaEn, 'Consulta 2 ve que se ha enviado');
+  const bM = await llamar('GET', '/grupo/envios', 'k_M');
+  ok(bM.body.envios?.length === 0, 'Merino no la tiene en su buzón');
+  const b2 = await llamar('GET', '/grupo/envios', 'k_2');
+  ok(b2.body.envios?.length === 1 && b2.body.envios[0].cifrado === CIFRADO && b2.body.envios[0].desde === 'merino', 'Consulta 2 la tiene, tal cual');
+  const recAjena = await llamar('POST', `/grupo/envios/${b2.body.envios[0].id}/recogido`, 'k_M', {});
+  ok(recAjena.body.cambiada === false, 'solo la recoge quien la pidió');
+  const rec = await llamar('POST', `/grupo/envios/${b2.body.envios[0].id}/recogido`, 'k_2', {});
+  const b2b = await llamar('GET', '/grupo/envios', 'k_2');
+  const restos = db.prepare('SELECT cifrado FROM grupo_envios WHERE id = ?').get(b2.body.envios[0].id);
+  ok(rec.body.cambiada === true && b2b.body.envios.length === 0 && restos.cifrado === '', 'recogida, la ficha se borra del relay');
+  db.prepare("UPDATE grupo_envios SET creadaEn = '2020-01-01T00:00:00.000Z'").run();
+  await llamar('GET', '/grupo/envios', 'k_2');
+  ok(db.prepare('SELECT COUNT(*) n FROM grupo_envios').get().n === 0, 'a los 7 días no queda ni el rastro');
+  const pide2 = await llamar('POST', '/grupo/pedir-ficha', 'k_2', { para: 'merino', cifrado: CIFRADO });
+  await llamar('POST', '/grupo/envio', 'k_M', { ordenId: pide2.body.ordenId, cifrado: CIFRADO });
+
   // ── Salir ──
   await llamar('POST', '/grupo/anular', 'k_M', { para: 'cons2', citaId: 'c9' });
   const salir = await llamar('DELETE', '/grupo', 'k_2');
@@ -123,6 +186,8 @@ setTimeout(async () => {
   ok(agTras.body.agendas?.length === 0, 'y la agenda de Consulta 2 ya no se reparte');
   const quedan = db.prepare("SELECT COUNT(*) n FROM grupo_ordenes WHERE hechaEn IS NULL").get().n;
   ok(quedan === 0, 'ni quedan órdenes pendientes de ella o para ella');
+  ok(db.prepare("SELECT COUNT(*) n FROM grupo_datos WHERE clinicaId = 'cons2'").get().n === 0, 'ni su facturación');
+  ok(db.prepare("SELECT COUNT(*) n FROM grupo_envios WHERE para = 'cons2' OR desde = 'cons2'").get().n === 0, 'ni fichas para ella sin recoger');
 
   console.log(`\n${pasados} pasados, ${fallados} fallados`);
   try { db.close(); fs.unlinkSync(TMP); } catch {}
