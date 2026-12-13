@@ -931,8 +931,11 @@ router.post('/reservar-slot', limiteReservar, (req, res) => {
   // Si algo falla aquí se DEJA PASAR. Un error del veto no puede dejar sin cita a
   // nadie: bloquear a quien no lo merece es peor que no bloquear a quien sí.
   try {
-    const lista = req.db.prepare('SELECT huella FROM vetos_web WHERE clinicaId = ?')
-      .all(clinicaId).map(r => r.huella);
+    // Varias sedes del mismo titular (13-12-2026, Francisco): quien acumula faltas en una sede
+    // tampoco reserva online en las otras. Mismo teléfono y nombre, mismo veto.
+    const lista = req.db.prepare(`SELECT huella FROM vetos_web WHERE clinicaId = ? OR clinicaId IN (
+        SELECT m2.clinicaId FROM grupo_miembros m1 JOIN grupo_miembros m2 ON m2.grupoId = m1.grupoId WHERE m1.clinicaId = ?)`)
+      .all(clinicaId, clinicaId).map(r => r.huella);
     if (lista.length && require('../lib/veto_web').estaVetada(lista, telefono, nombre)) {
       console.warn(`🚫 [reservar-slot] veto — ${clinicaId} ${fecha} ${hora}`);
       // El teléfono es la ÚNICA salida que le queda a este paciente: si falta, el
