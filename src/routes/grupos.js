@@ -45,9 +45,11 @@ const crypto = require('crypto');
 const router = require('express').Router();
 const auth   = require('../middleware/auth');
 const { helpers } = require('./agenda');
-const { genId } = require('../db');   // ids internos (grupo, reserva)
+const { genId, genApiKey } = require('../db');   // ids internos (grupo, reserva) y la clave de una consulta nueva
+const rateLimit = require('express-rate-limit');
 
 const MINUTOS_INVITACION = 30;
+const MAX_PAQUETE = 1_900_000;
 const MAX_INTENTOS_INVITACION = 5;
 
 /* ── Utilidades ───────────────────────────────────────────────── */
@@ -126,7 +128,10 @@ function finDeVentana(cfg, horario, hoyStr) {
 /* ── Invitar y unirse ─────────────────────────────────────────── */
 
 router.post('/grupo/invitacion', auth, (req, res) => {
-  const { claveEnvuelta, pruebaHash } = req.body || {};
+  const { claveEnvuelta, pruebaHash, paquete } = req.body || {};
+  if (paquete != null && (typeof paquete !== 'string' || paquete.length < 40 || paquete.length > MAX_PAQUETE)) {
+    return res.status(400).json({ ok: false, error: 'La configuración tiene que ir cifrada (y no pasar de 1,9 MB)' });
+  }
   if (typeof claveEnvuelta !== 'string' || claveEnvuelta.length < 40 || claveEnvuelta.length > 400
       || typeof pruebaHash !== 'string' || !/^[0-9a-f]{64}$/.test(pruebaHash)) {
     return res.status(400).json({ ok: false, error: 'Invitación mal formada' });
@@ -148,8 +153,10 @@ router.post('/grupo/invitacion', auth, (req, res) => {
     }
     // Una invitación viva por consulta: la nueva sustituye a la anterior sin usar.
     req.db.prepare('DELETE FROM grupo_invitaciones WHERE clinicaId = ? AND usadaEn IS NULL').run(req.clinicaId);
-    req.db.prepare(`INSERT INTO grupo_invitaciones (id, grupoId, clinicaId, claveEnvuelta, pruebaHash, expiraEn)
-                    VALUES (?,?,?,?,?,?)`).run(id, grupoId, req.clinicaId, claveEnvuelta, pruebaHash, expiraEn);
+    req.db.prepare(`INSERT INTO grupo_invitaciones (id, grupoId, clinicaId, claveEnvuelta, pruebaHash, expiraEn, paquete)
+                    VALUES (?,?,?,?,?,?,?)`).run(id, grupoId, req.clinicaId, claveEnvuelta, pruebaHash, expiraEn, paquete || null);
+    // Las configuraciones de invitaciones caducadas no se guardan más de lo necesario.
+    req.db.prepare('UPDATE grupo_invitaciones SET paquete = NULL WHERE paquete IS NOT NULL AND (expiraEn < ? OR usadaEn IS NOT NULL)').run(new Date().toISOString());
   })();
 
   console.log(`🏥 [grupo] invitación ${id} de ${req.clinicaId} (grupo ${grupoId})`);
@@ -183,7 +190,7 @@ router.post('/grupo/unirse', auth, (req, res) => {
 
   req.db.transaction(() => {
     if (!actual) req.db.prepare('INSERT INTO grupo_miembros (clinicaId, grupoId) VALUES (?, ?)').run(req.clinicaId, inv.grupoId);
-    req.db.prepare('UPDATE grupo_invitaciones SET usadaEn = ?, usadaPor = ? WHERE id = ?')
+    req.db.prepare('UPDATE grupo_invitaciones SET usadaEn = ?, usadaPor = ?, paquete = NULL WHERE id = ?')
       .run(new Date().toISOString(), req.clinicaId, inv.id);
   })();
 
@@ -655,6 +662,80 @@ router.post('/grupo/envios/:id/recogido', auth, (req, res) => {
   const r = req.db.prepare("UPDATE grupo_envios SET recogidaEn = ?, cifrado = '' WHERE id = ? AND para = ? AND recogidaEn IS NULL")
     .run(new Date().toISOString(), req.params.id, req.clinicaId);
   res.json({ ok: true, cambiada: r.changes > 0 });
+});
+
+/* ── Fase 2: dar de alta una consulta nueva YA unida al grupo (13-12-2026) ─────
+ * Decidido con Francisco: en un PC recién instalado, en la pantalla de la licencia o de la prueba
+ * gratuita, se pega el código de enlace de la otra consulta y se arranca con su configuración y su
+ * equipo (mismas contraseñas). Ese PC aún no tiene clínica en el relay ni clave: el código ES la
+ * credencial —lo generó una consulta autenticada, caduca a la media hora, se usa una vez y tiene
+ * cinco intentos—. Por eso estas dos rutas no llevan X-Api-Key, y sí un límite por IP.
+ *
+ *   POST /api/grupo/alta/ver  { invitacionId, prueba }          → la configuración cifrada, para enseñarla
+ *   POST /api/grupo/alta      { invitacionId, prueba, nombre }  → crea la clínica, la une y da su apiKey
+ *
+ * El relay no puede leer la configuración: va cifrada con la clave del grupo, y esa solo la abre
+ * quien tiene el código entero (el secreto no pasa nunca por aquí). */
+
+const enTestGrupos = process.env.NODE_ENV === 'test';
+const limiteAlta = enTestGrupos ? (_q, _r, next) => next() : rateLimit({
+  windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false,
+  message: { ok: false, error: 'Demasiados intentos. Espera un cuarto de hora.' },
+});
+
+/** La invitación si el código es bueno; si no, null (y cuenta el intento fallido). */
+function invitacionValida(db, invitacionId, prueba, { aunqueUsada = false } = {}) {
+  if (typeof invitacionId !== 'string' || typeof prueba !== 'string' || !/^[0-9a-f]{64}$/.test(prueba)) return null;
+  const idLeido = invitacionId.trim().toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
+  const inv = db.prepare('SELECT * FROM grupo_invitaciones WHERE id = ?').get(idLeido);
+  if (!inv || inv.intentos >= MAX_INTENTOS_INVITACION) return null;
+  if (!igualesHex(sha256(prueba), inv.pruebaHash)) {
+    db.prepare('UPDATE grupo_invitaciones SET intentos = intentos + 1 WHERE id = ?').run(inv.id);
+    return null;
+  }
+  if (!aunqueUsada && (inv.usadaEn || new Date(inv.expiraEn) < new Date())) return null;
+  return inv;
+}
+
+const CODIGO_NO_VALE = { ok: false, error: 'El código no es válido o ha caducado. Pide uno nuevo en la otra consulta.' };
+
+router.post('/grupo/alta/ver', limiteAlta, (req, res) => {
+  const inv = invitacionValida(req.db, req.body?.invitacionId, req.body?.prueba);
+  if (!inv) return res.status(404).json(CODIGO_NO_VALE);
+  const origen = req.db.prepare('SELECT nombre FROM clinicas WHERE id = ?').get(inv.clinicaId);
+  res.json({ ok: true, claveEnvuelta: inv.claveEnvuelta, paquete: inv.paquete || null,
+             desdeNombre: origen?.nombre || '', expiraEn: inv.expiraEn });
+});
+
+router.post('/grupo/alta', limiteAlta, (req, res) => {
+  const nombre = String(req.body?.nombre || '').trim().slice(0, 160);
+  if (!nombre) return res.status(400).json({ ok: false, error: 'Falta el nombre de la consulta' });
+  const inv = invitacionValida(req.db, req.body?.invitacionId, req.body?.prueba, { aunqueUsada: true });
+  if (!inv) return res.status(404).json(CODIGO_NO_VALE);
+
+  // Repetir el alta (se cortó internet justo después) devuelve la MISMA consulta, no otra: solo si
+  // la usó un alta de grupo y en las dos últimas horas.
+  if (inv.usadaEn) {
+    const cl = inv.usadaPor && req.db.prepare("SELECT id, apiKey, fuente FROM clinicas WHERE id = ?").get(inv.usadaPor);
+    const reciente = Date.now() - new Date(inv.usadaEn).getTime() < 2 * 3600 * 1000;
+    if (cl && cl.fuente === 'grupo' && reciente) {
+      return res.json({ ok: true, repetida: true, clinicaId: cl.id, apiKey: cl.apiKey, grupoId: inv.grupoId, claveEnvuelta: inv.claveEnvuelta });
+    }
+    return res.status(404).json(CODIGO_NO_VALE);
+  }
+  if (new Date(inv.expiraEn) < new Date()) return res.status(404).json(CODIGO_NO_VALE);
+  if (!req.db.prepare('SELECT 1 FROM grupos WHERE id = ?').get(inv.grupoId)) return res.status(404).json(CODIGO_NO_VALE);
+
+  const clinicaId = genId(10);
+  const apiKey = genApiKey();
+  const ahora = new Date().toISOString();
+  req.db.transaction(() => {
+    req.db.prepare("INSERT INTO clinicas (id, nombre, apiKey, fuente) VALUES (?, ?, ?, 'grupo')").run(clinicaId, nombre, apiKey);
+    req.db.prepare('INSERT INTO grupo_miembros (clinicaId, grupoId) VALUES (?, ?)').run(clinicaId, inv.grupoId);
+    req.db.prepare('UPDATE grupo_invitaciones SET usadaEn = ?, usadaPor = ?, paquete = NULL WHERE id = ?').run(ahora, clinicaId, inv.id);
+  })();
+  console.log(`🏥 [grupo] alta de la consulta ${clinicaId} («${nombre}») en el grupo ${inv.grupoId}, invitada por ${inv.clinicaId}`);
+  res.status(201).json({ ok: true, clinicaId, apiKey, grupoId: inv.grupoId, claveEnvuelta: inv.claveEnvuelta });
 });
 
 module.exports = router;

@@ -621,6 +621,9 @@ function initDB() {
     CREATE INDEX IF NOT EXISTS idx_grupo_envios_para ON grupo_envios(para, recogidaEn);
   `);
   try { db.exec("ALTER TABLE reservas ADD COLUMN origen TEXT"); } catch (_) {}
+  // Fase 2 de varias consultas (13-12-2026): la configuración de la consulta que invita, cifrada con
+  // la clave del grupo, para que la consulta nueva arranque con ella. Se borra al usarse o al caducar.
+  try { db.exec('ALTER TABLE grupo_invitaciones ADD COLUMN paquete TEXT'); } catch (_) {}
   try { db.exec('ALTER TABLE reservas ADD COLUMN desdeClinicaId TEXT'); } catch (_) {}
   try { db.exec('ALTER TABLE reservas ADD COLUMN cifrado TEXT'); } catch (_) {}
 
