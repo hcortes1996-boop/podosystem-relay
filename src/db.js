@@ -560,6 +560,45 @@ function initDB() {
       intentos      INTEGER NOT NULL DEFAULT 0
     );
   `);
+  // Agenda única por persona (13-12-2026, decidido con Francisco): «la agenda es de la persona,
+  // no del local». Un podólogo que trabaja en dos consultas tiene un perfil en cada PC (ids
+  // distintos); aquí se dice que son la misma persona y cómo se reparte la semana entre las
+  // consultas, por días y por mañana o tarde. Lo que una consulta ve de las citas de la otra
+  // (nombre, teléfono, hora) llega CIFRADO con la clave del grupo: aquí solo texto ilegible.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS grupo_personas (
+      id        TEXT PRIMARY KEY,
+      grupoId   TEXT NOT NULL,
+      reparto   TEXT,                      -- {"1":{"m":clinicaId,"t":clinicaId},…}; NULL = sin reparto
+      creadaEn  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    );
+    CREATE TABLE IF NOT EXISTS grupo_personas_perfiles (
+      clinicaId   TEXT NOT NULL,
+      podologoId  TEXT NOT NULL DEFAULT '', -- '' = la consulta sin Plan Red (su único profesional)
+      personaId   TEXT NOT NULL,
+      grupoId     TEXT NOT NULL,
+      PRIMARY KEY (clinicaId, podologoId)
+    );
+    CREATE TABLE IF NOT EXISTS grupo_agendas (
+      clinicaId     TEXT PRIMARY KEY,
+      grupoId       TEXT NOT NULL,
+      cifrado       TEXT NOT NULL,
+      actualizadaEn TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS grupo_ordenes (
+      id             TEXT PRIMARY KEY,
+      grupoId        TEXT NOT NULL,
+      clinicaId      TEXT NOT NULL,        -- la consulta que tiene la cita y la tiene que anular
+      desdeClinicaId TEXT NOT NULL,
+      tipo           TEXT NOT NULL,        -- 'anular'
+      citaId         TEXT NOT NULL,
+      cifrado        TEXT,                 -- motivo y quién, cifrados
+      creadaEn       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      hechaEn        TEXT,
+      resultado      TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_grupo_ordenes_destino ON grupo_ordenes(clinicaId, hechaEn);
+  `);
   try { db.exec("ALTER TABLE reservas ADD COLUMN origen TEXT"); } catch (_) {}
   try { db.exec('ALTER TABLE reservas ADD COLUMN desdeClinicaId TEXT'); } catch (_) {}
   try { db.exec('ALTER TABLE reservas ADD COLUMN cifrado TEXT'); } catch (_) {}

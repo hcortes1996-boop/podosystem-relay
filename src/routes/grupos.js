@@ -218,10 +218,16 @@ router.delete('/grupo', auth, (req, res) => {
   req.db.transaction(() => {
     req.db.prepare('DELETE FROM grupo_miembros WHERE clinicaId = ?').run(req.clinicaId);
     req.db.prepare('DELETE FROM grupo_invitaciones WHERE clinicaId = ? AND usadaEn IS NULL').run(req.clinicaId);
+    // Su agenda compartida, sus perfiles vinculados y lo que tenía por recoger salen con ella.
+    req.db.prepare('DELETE FROM grupo_agendas WHERE clinicaId = ?').run(req.clinicaId);
+    req.db.prepare('DELETE FROM grupo_personas_perfiles WHERE clinicaId = ?').run(req.clinicaId);
+    req.db.prepare('DELETE FROM grupo_ordenes WHERE (clinicaId = ? OR desdeClinicaId = ?) AND hechaEn IS NULL').run(req.clinicaId, req.clinicaId);
+    limpiarPersonasHuerfanas(req.db, grupoId);
     const quedan = req.db.prepare('SELECT COUNT(*) n FROM grupo_miembros WHERE grupoId = ?').get(grupoId).n;
     if (!quedan) {
       req.db.prepare('DELETE FROM grupos WHERE id = ?').run(grupoId);
       req.db.prepare('DELETE FROM grupo_invitaciones WHERE grupoId = ?').run(grupoId);
+      req.db.prepare('DELETE FROM grupo_personas WHERE grupoId = ?').run(grupoId);
     }
   })();
   console.log(`🏥 [grupo] ${req.clinicaId} sale del grupo ${grupoId}`);
@@ -364,5 +370,176 @@ router.post('/grupo/cita', auth, (req, res) => {
   }
 });
 
+/* ── Agenda única por persona (13-12-2026) ─────────────────────────────────────
+ *
+ *   GET    /api/grupo/personas            — quién es la misma persona en varias consultas, y su reparto
+ *   PUT    /api/grupo/personas            — vincular perfiles y fijar el reparto
+ *   DELETE /api/grupo/personas/:id        — deshacer el vínculo
+ *   PUT    /api/grupo/agenda              — subir MI agenda (cifrada) para las otras consultas
+ *   GET    /api/grupo/agendas             — bajar la de las otras (cifradas)
+ *   POST   /api/grupo/anular              — pedir a otra consulta que anule una cita suya
+ *   GET    /api/grupo/ordenes             — lo que otras consultas me piden
+ *   POST   /api/grupo/ordenes/:id/hecha   — darlo por hecho (o decir por qué no)
+ *
+ * Decidido con Francisco: «la agenda es de la persona, no del local». Un podólogo que va a las
+ * dos consultas tiene un perfil en cada PC; aquí se dice que son la misma persona y qué días
+ * (mañana o tarde) está en cada una. El reparto lo aplica cada PC al horario que manda a la web,
+ * así que la web y `calcularHuecos` lo respetan sin cambiar aquí nada de cómo se calculan.
+ *
+ * Cada cita sigue viviendo en el PC de su consulta. Lo que la otra ve de ella (hora, nombre,
+ * teléfono) llega cifrado con la clave del grupo, y anularla desde la otra es una ORDEN que el
+ * PC dueño recoge y aplica: aquí nunca se toca la cita. */
+
+const BLOQUES = ['m', 't'];
+const MAX_AGENDA = 1_500_000;
+
+function validarReparto(reparto, clinicasDelGrupo) {
+  if (reparto === null || reparto === undefined) return { ok: true, valor: null };
+  if (typeof reparto !== 'object' || Array.isArray(reparto)) return { ok: false };
+  const limpio = {};
+  for (const [dia, bloques] of Object.entries(reparto)) {
+    if (!/^[0-6]$/.test(dia) || !bloques || typeof bloques !== 'object') return { ok: false };
+    limpio[dia] = {};
+    for (const b of BLOQUES) {
+      const v = bloques[b] == null ? '' : String(bloques[b]);
+      if (v && !clinicasDelGrupo.has(v)) return { ok: false };
+      limpio[dia][b] = v;           // '' = ese bloque no trabaja en ninguna
+    }
+  }
+  return { ok: true, valor: limpio };
+}
+
+function personasDelGrupo(db, grupoId) {
+  const personas = db.prepare('SELECT id, reparto FROM grupo_personas WHERE grupoId = ? ORDER BY creadaEn').all(grupoId);
+  const perfiles = db.prepare('SELECT clinicaId, podologoId, personaId FROM grupo_personas_perfiles WHERE grupoId = ?').all(grupoId);
+  return personas.map(p => ({
+    id: p.id,
+    reparto: p.reparto ? JSON.parse(p.reparto) : null,
+    perfiles: perfiles.filter(f => f.personaId === p.id).map(f => ({ clinicaId: f.clinicaId, podologoId: f.podologoId || '' })),
+  }));
+}
+
+function limpiarPersonasHuerfanas(db, grupoId) {
+  db.prepare(`DELETE FROM grupo_personas WHERE grupoId = ? AND id NOT IN
+                (SELECT personaId FROM grupo_personas_perfiles WHERE grupoId = ? GROUP BY personaId HAVING COUNT(*) >= 2)`)
+    .run(grupoId, grupoId);
+  db.prepare(`DELETE FROM grupo_personas_perfiles WHERE grupoId = ? AND personaId NOT IN (SELECT id FROM grupo_personas)`).run(grupoId);
+}
+
+router.get('/grupo/personas', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.json({ ok: true, personas: [] });
+  res.json({ ok: true, personas: personasDelGrupo(req.db, grupoId) });
+});
+
+router.put('/grupo/personas', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.status(409).json({ ok: false, error: 'Esta consulta no está en ningún grupo' });
+  const { id, perfiles, reparto } = req.body || {};
+  const miembros = new Set(req.db.prepare('SELECT clinicaId FROM grupo_miembros WHERE grupoId = ?').all(grupoId).map(r => r.clinicaId));
+
+  if (!Array.isArray(perfiles) || perfiles.length < 2 || perfiles.length > 10) {
+    return res.status(400).json({ ok: false, error: 'Hacen falta al menos dos perfiles, de consultas distintas' });
+  }
+  const limpios = perfiles.map(p => ({ clinicaId: String(p?.clinicaId || ''), podologoId: String(p?.podologoId || '').slice(0, 64) }));
+  if (limpios.some(p => !miembros.has(p.clinicaId))) return res.status(403).json({ ok: false, error: 'Un perfil es de una consulta que no está en tu grupo' });
+  if (new Set(limpios.map(p => p.clinicaId)).size !== limpios.length) {
+    return res.status(400).json({ ok: false, error: 'Una persona tiene un solo perfil en cada consulta' });
+  }
+  if (!limpios.some(p => p.clinicaId === req.clinicaId)) {
+    return res.status(403).json({ ok: false, error: 'Solo se vinculan perfiles desde una de sus consultas' });
+  }
+  const r = validarReparto(reparto, miembros);
+  if (!r.ok) return res.status(400).json({ ok: false, error: 'Reparto mal formado' });
+
+  let personaId = id ? String(id) : null;
+  if (personaId && !req.db.prepare('SELECT 1 FROM grupo_personas WHERE id = ? AND grupoId = ?').get(personaId, grupoId)) {
+    return res.status(404).json({ ok: false, error: 'Ese vínculo ya no existe' });
+  }
+  req.db.transaction(() => {
+    if (!personaId) {
+      personaId = 'per_' + genId(10);
+      req.db.prepare('INSERT INTO grupo_personas (id, grupoId, reparto) VALUES (?,?,?)').run(personaId, grupoId, r.valor ? JSON.stringify(r.valor) : null);
+    } else {
+      req.db.prepare('UPDATE grupo_personas SET reparto = ? WHERE id = ?').run(r.valor ? JSON.stringify(r.valor) : null, personaId);
+    }
+    // Un perfil está, como mucho, en una persona: vincularlo aquí lo saca de la que tuviera.
+    req.db.prepare('DELETE FROM grupo_personas_perfiles WHERE personaId = ?').run(personaId);
+    const ins = req.db.prepare(`INSERT INTO grupo_personas_perfiles (clinicaId, podologoId, personaId, grupoId) VALUES (?,?,?,?)
+                                 ON CONFLICT(clinicaId, podologoId) DO UPDATE SET personaId = excluded.personaId, grupoId = excluded.grupoId`);
+    for (const p of limpios) ins.run(p.clinicaId, p.podologoId, personaId, grupoId);
+    limpiarPersonasHuerfanas(req.db, grupoId);
+  })();
+  console.log(`🏥 [grupo] persona ${personaId}: ${limpios.length} perfiles${r.valor ? ', con reparto' : ''}`);
+  res.json({ ok: true, id: personaId, personas: personasDelGrupo(req.db, grupoId) });
+});
+
+router.delete('/grupo/personas/:id', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.json({ ok: true });
+  req.db.transaction(() => {
+    req.db.prepare('DELETE FROM grupo_personas_perfiles WHERE personaId = ? AND grupoId = ?').run(req.params.id, grupoId);
+    req.db.prepare('DELETE FROM grupo_personas WHERE id = ? AND grupoId = ?').run(req.params.id, grupoId);
+  })();
+  res.json({ ok: true, personas: personasDelGrupo(req.db, grupoId) });
+});
+
+router.put('/grupo/agenda', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.status(409).json({ ok: false, error: 'Esta consulta no está en ningún grupo' });
+  const { cifrado } = req.body || {};
+  if (typeof cifrado !== 'string' || cifrado.length < 40 || cifrado.length > MAX_AGENDA) {
+    return res.status(400).json({ ok: false, error: 'La agenda tiene que ir cifrada (y no pasar de 1,5 MB)' });
+  }
+  const ahora = new Date().toISOString();
+  req.db.prepare(`INSERT INTO grupo_agendas (clinicaId, grupoId, cifrado, actualizadaEn) VALUES (?,?,?,?)
+                  ON CONFLICT(clinicaId) DO UPDATE SET grupoId = excluded.grupoId, cifrado = excluded.cifrado, actualizadaEn = excluded.actualizadaEn`)
+    .run(req.clinicaId, grupoId, cifrado, ahora);
+  res.json({ ok: true, actualizadaEn: ahora });
+});
+
+router.get('/grupo/agendas', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.json({ ok: true, agendas: [] });
+  const agendas = req.db.prepare(`SELECT a.clinicaId, a.cifrado, a.actualizadaEn FROM grupo_agendas a
+                                    JOIN grupo_miembros m ON m.clinicaId = a.clinicaId AND m.grupoId = ?
+                                   WHERE a.clinicaId != ?`).all(grupoId, req.clinicaId);
+  res.json({ ok: true, agendas });
+});
+
+router.post('/grupo/anular', auth, (req, res) => {
+  const { para, citaId, cifrado } = req.body || {};
+  if (!para || typeof citaId !== 'string' || !citaId || citaId.length > 80) {
+    return res.status(400).json({ ok: false, error: 'Faltan la consulta o la cita' });
+  }
+  if (cifrado != null && (typeof cifrado !== 'string' || cifrado.length > 4000)) {
+    return res.status(400).json({ ok: false, error: 'Motivo mal formado' });
+  }
+  if (para === req.clinicaId) return res.status(400).json({ ok: false, error: 'Una cita de esta consulta se anula en su agenda' });
+  if (!mismoGrupo(req.db, req.clinicaId, para)) return res.status(403).json({ ok: false, error: 'Esa consulta no está en tu grupo' });
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  // Pedirlo dos veces no crea dos órdenes.
+  const ya = req.db.prepare("SELECT id FROM grupo_ordenes WHERE clinicaId = ? AND citaId = ? AND tipo = 'anular' AND hechaEn IS NULL").get(para, citaId);
+  if (ya) return res.json({ ok: true, ordenId: ya.id, repetida: true });
+  const id = 'ord_' + genId(10);
+  req.db.prepare(`INSERT INTO grupo_ordenes (id, grupoId, clinicaId, desdeClinicaId, tipo, citaId, cifrado) VALUES (?,?,?,?,?,?,?)`)
+    .run(id, grupoId, para, req.clinicaId, 'anular', citaId, cifrado || null);
+  console.log(`🏥 [grupo] orden ${id}: ${req.clinicaId} pide anular ${citaId} en ${para}`);
+  res.status(201).json({ ok: true, ordenId: id });
+});
+
+router.get('/grupo/ordenes', auth, (req, res) => {
+  const ordenes = req.db.prepare(`SELECT id, desdeClinicaId, tipo, citaId, cifrado, creadaEn FROM grupo_ordenes
+                                   WHERE clinicaId = ? AND hechaEn IS NULL ORDER BY creadaEn`).all(req.clinicaId);
+  res.json({ ok: true, ordenes });
+});
+
+router.post('/grupo/ordenes/:id/hecha', auth, (req, res) => {
+  const resultado = String(req.body?.resultado || 'hecha').slice(0, 200);
+  const r = req.db.prepare('UPDATE grupo_ordenes SET hechaEn = ?, resultado = ? WHERE id = ? AND clinicaId = ? AND hechaEn IS NULL')
+    .run(new Date().toISOString(), resultado, req.params.id, req.clinicaId);
+  res.json({ ok: true, cambiada: r.changes > 0 });
+});
+
 module.exports = router;
-module.exports.__test__ = { calcularHuecos, ahoraEnEspana };
+module.exports.__test__ = { calcularHuecos, ahoraEnEspana, validarReparto };
