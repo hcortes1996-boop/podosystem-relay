@@ -152,7 +152,7 @@ router.post('/grupo/invitacion', auth, (req, res) => {
       req.db.prepare('INSERT INTO grupo_miembros (clinicaId, grupoId) VALUES (?, ?)').run(req.clinicaId, grupoId);
     }
     // Una invitación viva por consulta: la nueva sustituye a la anterior sin usar.
-    req.db.prepare('DELETE FROM grupo_invitaciones WHERE clinicaId = ? AND usadaEn IS NULL').run(req.clinicaId);
+    req.db.prepare('DELETE FROM grupo_invitaciones WHERE clinicaId = ? AND usadaEn IS NULL AND paraClinicaId IS NULL').run(req.clinicaId);
     req.db.prepare(`INSERT INTO grupo_invitaciones (id, grupoId, clinicaId, claveEnvuelta, pruebaHash, expiraEn, paquete)
                     VALUES (?,?,?,?,?,?,?)`).run(id, grupoId, req.clinicaId, claveEnvuelta, pruebaHash, expiraEn, paquete || null);
     // Las configuraciones de invitaciones caducadas no se guardan más de lo necesario.
@@ -182,6 +182,9 @@ router.post('/grupo/unirse', auth, (req, res) => {
   if (inv.clinicaId === req.clinicaId) {
     return res.status(409).json({ ok: false, error: 'Ese código es de esta misma consulta: hay que escribirlo en el PC de la otra.' });
   }
+  if (inv.paraClinicaId) {
+    return res.status(409).json({ ok: false, error: 'Ese código es de una sede nueva: se pega al instalar el ordenador de esa sede, en la pantalla de la licencia.' });
+  }
 
   const actual = grupoDe(req.db, req.clinicaId);
   if (actual && actual !== inv.grupoId) {
@@ -202,7 +205,7 @@ router.get('/grupo', auth, (req, res) => {
   const grupoId = grupoDe(req.db, req.clinicaId);
   if (!grupoId) return res.json({ ok: true, grupoId: null, yo: req.clinicaId, consultas: [] });
 
-  const filas = req.db.prepare(`SELECT c.id, c.nombre, c.direccion, c.ciudad, c.telefono, m.unidaEn
+  const filas = req.db.prepare(`SELECT c.id, c.nombre, c.direccion, c.ciudad, c.telefono, c.fuente, m.unidaEn
                                   FROM grupo_miembros m JOIN clinicas c ON c.id = m.clinicaId
                                  WHERE m.grupoId = ? ORDER BY m.unidaEn`).all(grupoId);
   const consultas = filas.map(c => {
@@ -210,6 +213,8 @@ router.get('/grupo', auth, (req, res) => {
     return {
       clinicaId: c.id, nombre: c.nombre, direccion: c.direccion || '', ciudad: c.ciudad || '',
       telefono: c.telefono || '', unidaEn: c.unidaEn, esEsta: c.id === req.clinicaId,
+      // Sede creada desde otra consulta y cuyo ordenador aún no se ha instalado.
+      sinInstalar: c.fuente === 'sede',
       // Sin horario sincronizado no hay huecos que enseñar: el PC de esa consulta no ha
       // conectado nunca con el relay, o no tiene Citas Web activado.
       tieneAgenda: !!(cfg && cfg.horario),
@@ -606,7 +611,9 @@ const DIAS_ENVIO = 7;
 
 function purgarEnvios(db) {
   const limite = new Date(Date.now() - DIAS_ENVIO * 86400000).toISOString();
-  db.prepare('DELETE FROM grupo_envios WHERE creadaEn < ?').run(limite);
+  const limiteCfg = new Date(Date.now() - 30 * 86400000).toISOString();
+  db.prepare("DELETE FROM grupo_envios WHERE creadaEn < ? AND ordenId NOT LIKE 'cfg_%'").run(limite);
+  db.prepare("DELETE FROM grupo_envios WHERE creadaEn < ? AND ordenId LIKE 'cfg_%'").run(limiteCfg);
 }
 
 router.post('/grupo/pedir-ficha', auth, (req, res) => {
@@ -726,6 +733,19 @@ router.post('/grupo/alta', limiteAlta, (req, res) => {
   if (new Date(inv.expiraEn) < new Date()) return res.status(404).json(CODIGO_NO_VALE);
   if (!req.db.prepare('SELECT 1 FROM grupos WHERE id = ?').get(inv.grupoId)) return res.status(404).json(CODIGO_NO_VALE);
 
+  // Código de una sede ya creada (opción A): su ordenador se queda con ESA clínica, con su web y sus citas.
+  if (inv.paraClinicaId) {
+    const sede = req.db.prepare('SELECT id, apiKey, fuente FROM clinicas WHERE id = ?').get(inv.paraClinicaId);
+    if (!sede || sede.fuente !== 'sede') return res.status(404).json(CODIGO_NO_VALE);
+    const ahoraS = new Date().toISOString();
+    req.db.transaction(() => {
+      req.db.prepare("UPDATE clinicas SET fuente = 'grupo', nombre = ? WHERE id = ?").run(nombre, sede.id);
+      req.db.prepare('UPDATE grupo_invitaciones SET usadaEn = ?, usadaPor = ?, paquete = NULL WHERE id = ?').run(ahoraS, sede.id, inv.id);
+    })();
+    console.log(`🏥 [grupo] la sede ${sede.id} («${nombre}») instala su ordenador`);
+    return res.status(201).json({ ok: true, clinicaId: sede.id, apiKey: sede.apiKey, grupoId: inv.grupoId, claveEnvuelta: inv.claveEnvuelta, sede: true });
+  }
+
   const clinicaId = genId(10);
   const apiKey = genApiKey();
   const ahora = new Date().toISOString();
@@ -736,6 +756,169 @@ router.post('/grupo/alta', limiteAlta, (req, res) => {
   })();
   console.log(`🏥 [grupo] alta de la consulta ${clinicaId} («${nombre}») en el grupo ${inv.grupoId}, invitada por ${inv.clinicaId}`);
   res.status(201).json({ ok: true, clinicaId, apiKey, grupoId: inv.grupoId, claveEnvuelta: inv.claveEnvuelta });
+});
+
+/* ── Añadir una sede desde la consulta que ya existe (opción A, Francisco 13-12-2026) ──────
+ * La sede nueva se configura entera desde aquí y EXISTE en el relay desde ese momento: su web de
+ * citas funciona (desde la fecha de puesta en marcha) y las otras consultas le pueden dar citas,
+ * que esperan como reservas hasta que se instala su ordenador y las recoge. Su código de enlace
+ * vale 7 días y se puede volver a pedir mientras su PC no esté instalado (fuente = 'sede'). */
+
+const DIAS_CODIGO_SEDE = 7;
+const MAX_DIAS_HASTA_ABRIR = 366;
+const CAMPOS_DATOS_SEDE = ['direccion', 'ciudad', 'provincia', 'telefono', 'whatsapp'];
+
+function diasHastaAbrir(abreEl, hoy) {
+  if (!esFecha(abreEl) || abreEl <= hoy) return [];
+  const out = [];
+  const d = new Date(hoy + 'T12:00:00Z');
+  while (out.length < MAX_DIAS_HASTA_ABRIR) {
+    const f = d.toISOString().slice(0, 10);
+    if (f >= abreEl) break;
+    out.push(f);
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+
+function validarCodigoNuevo(body) {
+  const { claveEnvuelta, pruebaHash, paquete } = body || {};
+  if (typeof claveEnvuelta !== 'string' || claveEnvuelta.length < 40 || claveEnvuelta.length > 400
+      || typeof pruebaHash !== 'string' || !/^[0-9a-f]{64}$/.test(pruebaHash)) return null;
+  if (typeof paquete !== 'string' || paquete.length < 40 || paquete.length > MAX_PAQUETE) return null;
+  return { claveEnvuelta, pruebaHash, paquete };
+}
+
+function nuevaInvitacionSede(db, { grupoId, desde, sede, codigo }) {
+  const ALF = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const id = [...crypto.randomBytes(8)].map(b => ALF[b % 32]).join('');
+  const expiraEn = new Date(Date.now() + DIAS_CODIGO_SEDE * 86400000).toISOString();
+  db.prepare('DELETE FROM grupo_invitaciones WHERE paraClinicaId = ? AND usadaEn IS NULL').run(sede);
+  db.prepare(`INSERT INTO grupo_invitaciones (id, grupoId, clinicaId, claveEnvuelta, pruebaHash, expiraEn, paquete, paraClinicaId)
+              VALUES (?,?,?,?,?,?,?,?)`).run(id, grupoId, desde, codigo.claveEnvuelta, codigo.pruebaHash, expiraEn, codigo.paquete, sede);
+  return { invitacionId: id, expiraEn };
+}
+
+router.post('/grupo/sede', auth, (req, res) => {
+  const b = req.body || {};
+  const nombre = String(b.nombre || '').trim().slice(0, 160);
+  if (!nombre) return res.status(400).json({ ok: false, error: 'Falta el nombre de la sede' });
+  const codigo = validarCodigoNuevo(b);
+  if (!codigo) return res.status(400).json({ ok: false, error: 'El código de la sede está mal formado (y su configuración tiene que ir cifrada)' });
+  if (!b.config || typeof b.config !== 'object' || !b.config.horario || typeof b.config.horario !== 'object') {
+    return res.status(400).json({ ok: false, error: 'Falta el horario de la sede' });
+  }
+  if (b.abreEl != null && b.abreEl !== '' && !esFecha(b.abreEl)) return res.status(400).json({ ok: false, error: 'La fecha de puesta en marcha no es válida' });
+
+  const { normalizarMotivos } = require('../lib/motivos');
+  const config = { ...b.config };
+  delete config.ventana;
+  const motivos = normalizarMotivos(config.motivos);
+  if (motivos) config.motivos = motivos; else delete config.motivos;
+  if (b.abreEl) config.abreEl = b.abreEl;
+
+  const pods = Array.isArray(b.podologos) ? b.podologos.slice(0, 50) : [];
+  const clinicaId = genId(10);
+  const apiKey = genApiKey();
+  const { fecha: hoy } = ahoraEnEspana();
+  let grupoId = grupoDe(req.db, req.clinicaId);
+  let inv;
+  req.db.transaction(() => {
+    if (!grupoId) {
+      grupoId = 'g_' + genId(12);
+      req.db.prepare('INSERT INTO grupos (id) VALUES (?)').run(grupoId);
+      req.db.prepare('INSERT INTO grupo_miembros (clinicaId, grupoId) VALUES (?, ?)').run(req.clinicaId, grupoId);
+    }
+    req.db.prepare("INSERT INTO clinicas (id, nombre, apiKey, fuente) VALUES (?, ?, ?, 'sede')").run(clinicaId, nombre, apiKey);
+    const datos = b.datos && typeof b.datos === 'object' ? b.datos : {};
+    for (const k of CAMPOS_DATOS_SEDE) {
+      const v = typeof datos[k] === 'string' ? datos[k].trim().slice(0, 160) : '';
+      if (v) req.db.prepare(`UPDATE clinicas SET ${k} = ? WHERE id = ?`).run(v, clinicaId);
+    }
+    req.db.prepare('INSERT INTO grupo_miembros (clinicaId, grupoId) VALUES (?, ?)').run(clinicaId, grupoId);
+    req.db.prepare(`INSERT INTO agenda_config (clinicaId, config, updatedAt) VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))`)
+      .run(clinicaId, JSON.stringify(config));
+    const insB = req.db.prepare('INSERT OR IGNORE INTO bloqueos (clinicaId, fecha) VALUES (?, ?)');
+    for (const f of diasHastaAbrir(b.abreEl, hoy)) insB.run(clinicaId, f);
+    const insP = req.db.prepare(`INSERT INTO podologos_publicos (clinicaId, id, nombre, apellido, color, orden, descripcionPublica, horarioPublico, motivosPublicos, visibleEnWeb, activo)
+                                 VALUES (?,?,?,?,?,?,?,?,?,?,1)`);
+    for (const p of pods) {
+      if (!p || !p.id || !p.nombre) continue;
+      const json = (v) => v == null ? null : (typeof v === 'string' ? v : JSON.stringify(v));
+      insP.run(clinicaId, String(p.id).slice(0, 64), String(p.nombre).slice(0, 80), p.apellido ? String(p.apellido).slice(0, 80) : null,
+               /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#1E3A5F', Number(p.orden) || 0,
+               p.descripcionPublica ? String(p.descripcionPublica).slice(0, 2000) : null, json(p.horarioPublico), json(p.motivosPublicos),
+               p.visibleEnWeb === 0 || p.visibleEnWeb === false ? 0 : 1);
+    }
+    inv = nuevaInvitacionSede(req.db, { grupoId, desde: req.clinicaId, sede: clinicaId, codigo });
+  })();
+  console.log(`🏥 [grupo] ${req.clinicaId} crea la sede ${clinicaId} («${nombre}»)${b.abreEl ? ', abre el ' + b.abreEl : ''}`);
+  res.status(201).json({ ok: true, clinicaId, grupoId, ...inv });
+});
+
+/** Otro código para una sede cuyo ordenador aún no está instalado (el anterior caducó o se perdió). */
+router.post('/grupo/sede/:id/codigo', auth, (req, res) => {
+  const sede = String(req.params.id || '');
+  const cl = req.db.prepare('SELECT id, fuente FROM clinicas WHERE id = ?').get(sede);
+  if (!cl || !mismoGrupo(req.db, req.clinicaId, sede)) return res.status(404).json({ ok: false, error: 'Esa sede no está en tu grupo' });
+  if (cl.fuente !== 'sede') return res.status(409).json({ ok: false, error: 'Esa sede ya tiene su ordenador instalado' });
+  const codigo = validarCodigoNuevo(req.body);
+  if (!codigo) return res.status(400).json({ ok: false, error: 'El código de la sede está mal formado' });
+  let inv;
+  req.db.transaction(() => { inv = nuevaInvitacionSede(req.db, { grupoId: grupoDe(req.db, req.clinicaId), desde: req.clinicaId, sede, codigo }); })();
+  res.status(201).json({ ok: true, clinicaId: sede, ...inv });
+});
+
+/** Quitar una sede que aún no se ha instalado (se creó por error, o no se abre). */
+router.delete('/grupo/sede/:id', auth, (req, res) => {
+  const sede = String(req.params.id || '');
+  const cl = req.db.prepare('SELECT id, fuente FROM clinicas WHERE id = ?').get(sede);
+  if (!cl || !mismoGrupo(req.db, req.clinicaId, sede)) return res.status(404).json({ ok: false, error: 'Esa sede no está en tu grupo' });
+  if (cl.fuente !== 'sede') return res.status(409).json({ ok: false, error: 'Esa sede ya funciona con su ordenador: se quita desde allí (salir del grupo)' });
+  const pendientes = req.db.prepare("SELECT COUNT(*) n FROM reservas WHERE clinicaId = ? AND estado = 'pendiente_pc'").get(sede).n;
+  if (pendientes && req.query.forzar !== '1') {
+    return res.status(409).json({ ok: false, pendientes, error: `Esa sede ya tiene ${pendientes} citas dadas. Si la quitas, se pierden.` });
+  }
+  const grupoId = grupoDe(req.db, sede);
+  req.db.transaction(() => {
+    for (const t of ['grupo_miembros', 'agenda_config', 'bloqueos', 'podologos_publicos', 'grupo_agendas', 'grupo_datos', 'grupo_personas_perfiles']) {
+      req.db.prepare(`DELETE FROM ${t} WHERE clinicaId = ?`).run(sede);
+    }
+    req.db.prepare('DELETE FROM grupo_invitaciones WHERE paraClinicaId = ?').run(sede);
+    req.db.prepare("UPDATE reservas SET estado = 'cancelada' WHERE clinicaId = ? AND estado = 'pendiente_pc'").run(sede);
+    req.db.prepare("UPDATE clinicas SET activa = 0, fuente = 'sede-retirada' WHERE id = ?").run(sede);
+    if (grupoId) limpiarPersonasHuerfanas(req.db, grupoId);
+  })();
+  console.log(`🏥 [grupo] ${req.clinicaId} retira la sede sin instalar ${sede}`);
+  res.json({ ok: true });
+});
+
+/* ── «¿Aplicarlo también en las otras sedes?» (Francisco: preguntar cuando haya cambios) ──
+ * Un cambio común (titular, tratamientos y precios, consentimientos…) que el administrador
+ * decide pasar a las otras sedes. Va cifrado con la clave del grupo a cada una por el mismo
+ * buzón que las fichas; lo recoge su PC y lo aplica. Se guarda 30 días. */
+
+router.post('/grupo/difundir', auth, (req, res) => {
+  const grupoId = grupoDe(req.db, req.clinicaId);
+  if (!grupoId) return res.status(409).json({ ok: false, error: 'Esta consulta no está en ningún grupo' });
+  const { cifrado } = req.body || {};
+  if (typeof cifrado !== 'string' || cifrado.length < 40 || cifrado.length > MAX_FICHA) {
+    return res.status(400).json({ ok: false, error: 'El cambio tiene que ir cifrado (y no pasar de 1,9 MB)' });
+  }
+  // Las sedes sin ordenador todavía no tienen quien lo recoja: su configuración la renueva quien
+  // las creó al darles un código nuevo.
+  const otras = req.db.prepare(`SELECT m.clinicaId FROM grupo_miembros m JOIN clinicas c ON c.id = m.clinicaId
+                                 WHERE m.grupoId = ? AND m.clinicaId != ? AND COALESCE(c.fuente, '') != 'sede'`).all(grupoId, req.clinicaId);
+  const ins = req.db.prepare('INSERT INTO grupo_envios (id, grupoId, para, desde, ordenId, cifrado) VALUES (?,?,?,?,?,?)');
+  const ids = [];
+  req.db.transaction(() => {
+    for (const o of otras) {
+      const id = 'env_' + genId(10);
+      ins.run(id, grupoId, o.clinicaId, req.clinicaId, 'cfg_' + genId(8), cifrado);
+      ids.push(id);
+    }
+  })();
+  res.status(201).json({ ok: true, enviados: ids.length });
 });
 
 module.exports = router;
