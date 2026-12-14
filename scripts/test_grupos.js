@@ -107,6 +107,17 @@ setTimeout(async () => {
   ok(g.body.consultas?.length === 2 && b?.tieneAgenda && b.podologos?.[0]?.nombre === 'Mari Carmen',
      'A ve las dos consultas, la agenda de B y su podóloga (aunque no salga en la web)', JSON.stringify(g.body).slice(0, 300));
   ok(g.body.consultas.find(c => c.esEsta)?.clinicaId === 'consA', 'cada consulta sabe cuál es ella');
+  // El plan del grupo (14-12-2026): el de la licencia activa de sus consultas; una sede sin licencia lo sigue.
+  ok(g.body.planGrupo === null, 'sin licencias enlazadas, el grupo no tiene plan (el PC se queda con el suyo)');
+  const lic = (id, plan, estado, clinicaId) => db.prepare(`INSERT INTO licencias (id, licenseKey, clienteNombre, clienteEmail, clinicaId, estado, plan)
+                                                           VALUES (?,?,?,?,?,?,?)`).run(id, 'K-' + id, 'x', 'x@x.es', clinicaId, estado, plan);
+  lic('l1', 'clinica', 'active', 'consA');
+  lic('l2', 'red', 'expired', 'consB');
+  lic('l3', 'red', 'active', 'consC');   // de otra clínica, fuera del grupo
+  ok((await llamar('GET', '/grupo', 'k_B')).body.planGrupo === 'clinica', 'el plan del grupo es el de la licencia activa (no cuenta una caducada ni la de otra clínica)');
+  db.prepare("UPDATE licencias SET plan = 'red' WHERE id = 'l1'").run();
+  ok((await llamar('GET', '/grupo', 'k_B')).body.planGrupo === 'red', 'si la central cambia de plan, el grupo lo dice en la siguiente consulta');
+  db.prepare("DELETE FROM licencias").run();
   const gC = await llamar('GET', '/grupo', 'k_C');
   ok(gC.body.grupoId === null && gC.body.consultas.length === 0, 'una clínica de fuera no tiene grupo');
 

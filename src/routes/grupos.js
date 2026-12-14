@@ -221,8 +221,24 @@ router.get('/grupo', auth, (req, res) => {
       podologos: podologosDe(req.db, c.id).map(p => ({ id: p.id, nombre: p.nombre, apellido: p.apellido || '', color: p.color })),
     };
   });
-  res.json({ ok: true, grupoId, yo: req.clinicaId, consultas });
+  res.json({ ok: true, grupoId, yo: req.clinicaId, consultas, planGrupo: planDelGrupo(req.db, grupoId) });
 });
+
+/**
+ * El plan con el que trabaja el grupo: el mayor entre las licencias ACTIVAS de sus consultas
+ * (14-12-2026). Una sede aún sin licencia propia trabaja con él, y si la central cambia de plan
+ * la sede lo sigue sola. null si ninguna consulta del grupo tiene licencia activa enlazada: el PC
+ * entonces se queda con lo que tenía, porque un `licencias.clinicaId` sin rellenar (ya pasó el
+ * 27-08) no debe bajarle el plan a nadie.
+ */
+const ORDEN_PLANES = ['basico', 'clinica', 'red'];
+function planDelGrupo(db, grupoId) {
+  try {
+    const planes = db.prepare(`SELECT l.plan FROM licencias l JOIN grupo_miembros m ON m.clinicaId = l.clinicaId
+                                WHERE m.grupoId = ? AND l.estado = 'active'`).all(grupoId).map(r => r.plan);
+    return planes.filter(p => ORDEN_PLANES.includes(p)).sort((a, b) => ORDEN_PLANES.indexOf(b) - ORDEN_PLANES.indexOf(a))[0] || null;
+  } catch (_) { return null; }
+}
 
 router.delete('/grupo', auth, (req, res) => {
   const grupoId = grupoDe(req.db, req.clinicaId);
