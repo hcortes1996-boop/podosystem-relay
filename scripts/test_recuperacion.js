@@ -107,6 +107,21 @@ const BUENO = { licenseKey: LICENCIA, hardwareId: HW, email: 'destino@ejemplo.te
   r = await enviar({ ...BUENO, subject: 'Asunto elegido por el atacante', html: '<a href=x>clic</a>' });
   ok(r.status === 200, 'un asunto o cuerpo propios se ignoran, no se usan', JSON.stringify(r.body));
 
+  console.log('\n── Un equipo EN PRUEBA también recupera (18-12-2026) ──');
+  const HUELLA = 'ab'.repeat(16);
+  const SIN_LIC = { hardwareId: HUELLA, email: 'destino@ejemplo.test', codigo: '654321' };
+  r = await enviar(SIN_LIC);
+  ok(r.status === 404, 'una huella que el relay no conoce → 404 (no se dan de alta equipos inventados)', `status ${r.status}`);
+  db.prepare("INSERT INTO trial_instalaciones (hardwareId, inicio, fin, dias) VALUES (?, '2026-12-01', '2027-01-30', 60)").run(HUELLA);
+  r = await enviar(SIN_LIC);
+  ok(r.status === 200 && r.body.ok === true, 'la huella de un equipo en prueba → se manda', JSON.stringify(r.body));
+  r = await enviar({ ...SIN_LIC, hardwareId: 'no-es-una-huella' });
+  ok(r.status === 400, 'sin licencia y sin huella válida → 400', `status ${r.status}`);
+  r = await enviar({ ...SIN_LIC, codigo: 'hola que tal' });
+  ok(r.status === 400, 'en la prueba tampoco se acepta texto en vez del código', `status ${r.status}`);
+  r = await enviar({ ...SIN_LIC, email: 'no-es-correo' });
+  ok(r.status === 400, 'ni un destinatario no válido', `status ${r.status}`);
+
   console.log('\n── El caso bueno ──');
 
   r = await enviar(BUENO);

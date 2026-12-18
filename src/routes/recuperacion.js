@@ -1,7 +1,7 @@
 /**
  * recuperacion.js — Entrega del código de recuperación de contraseña por correo.
  *
- *   POST /api/recuperacion/enviar-codigo   (licenseKey + hardwareId)
+ *   POST /api/recuperacion/enviar-codigo   (licenseKey + hardwareId, o solo hardwareId en la prueba)
  *
  * ── Por qué existe ───────────────────────────────────────────────────────────
  *
@@ -66,7 +66,8 @@ const limitePorLicencia = enTest ? sinLimite : rateLimit({
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => `lic:${String(req.body?.licenseKey || 'sin-licencia')}`,
+  // En la prueba no hay licencia: el freno va por la huella del equipo.
+  keyGenerator: (req) => req.body?.licenseKey ? `lic:${String(req.body.licenseKey)}` : `hw:${String(req.body?.hardwareId || 'sin-equipo')}`,
   message: { ok: false, error: 'Demasiadas solicitudes para esta licencia. Inténtalo dentro de una hora.' },
 });
 
@@ -109,7 +110,15 @@ function escapar(s) {
 router.post('/recuperacion/enviar-codigo', limitePorIP, limitePorLicencia, async (req, res) => {
   const { licenseKey, hardwareId, email, codigo, clinica, admins } = req.body || {};
 
-  if (!licenseKey) return res.status(400).json({ ok: false, error: 'licenseKey requerida' });
+  // ── Un equipo EN PRUEBA también recupera su contraseña (18-12-2026) ──────────────────
+  // Hasta hoy se exigía licencia, y en la prueba —casi todos los usuarios— el PC contestaba «usa
+  // la pregunta de seguridad» sin mandar nada: dos usuarios en prueba se quedaron fuera. El
+  // equipo en prueba se identifica con su huella, que el relay conoce porque la registró al
+  // empezar la prueba (`trial_instalaciones`). Solo una huella que YA existe: nadie puede dar de
+  // alta un equipo inventado para mandar correos. La plantilla, el código de seis dígitos y los
+  // límites (por IP y por equipo) son los mismos.
+  const esHuella = /^[0-9a-f]{32}$/.test(String(hardwareId || ''));
+  if (!licenseKey && !esHuella) return res.status(400).json({ ok: false, error: 'licenseKey requerida' });
 
   // El codigo NUNCA se registra en el log: es la credencial de un solo uso.
   if (!ES_CODIGO.test(String(codigo || ''))) {
@@ -117,6 +126,23 @@ router.post('/recuperacion/enviar-codigo', limitePorIP, limitePorLicencia, async
   }
   if (!ES_EMAIL.test(String(email || ''))) {
     return res.status(400).json({ ok: false, error: 'Dirección de correo no válida' });
+  }
+
+  if (!licenseKey) {
+    const equipo = req.db.prepare('SELECT hardwareId FROM trial_instalaciones WHERE hardwareId = ?').get(String(hardwareId));
+    if (!equipo) return res.status(404).json({ ok: false, error: 'Equipo no registrado' });
+    try {
+      await sendMail({
+        to: String(email),
+        subject: 'Código de recuperación de PodoSystem',
+        html: plantilla({ codigo: String(codigo), clinica, admins }),
+      });
+      console.log(`[recuperacion] codigo entregado · equipo en prueba ${String(hardwareId).slice(0, 8)}…`);
+      return res.json({ ok: true });
+    } catch (e) {
+      console.error('[recuperacion] fallo al enviar:', e.message);
+      return res.status(502).json({ ok: false, error: 'No se pudo enviar el correo: ' + e.message });
+    }
   }
 
   const lic = req.db.prepare('SELECT * FROM licencias WHERE licenseKey = ?').get(licenseKey);
