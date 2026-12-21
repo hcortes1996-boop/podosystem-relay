@@ -51,6 +51,7 @@ const path    = require('path');
 const QRCode  = require('qrcode');
 
 const { construirVars, conMenuDeWeb, __test__ } = require('../netlify-deploy');
+const { nombreVisible } = require('../lib/nombre-sede');
 
 /** ¿Tiene la clínica alguna licencia que no esté muerta? Mismo criterio que la limpieza. */
 const LICENCIA_MUERTA = new Set(['expired', 'revoked', 'revocada', 'cancelada', 'cancelled', 'blocked', 'trial']);
@@ -244,7 +245,8 @@ router.get('/cita/:clinicaId', (req, res) => {
 
   const vars = construirVars({
     clinicaId: clinica.id,
-    nombre:    clinica.nombre,
+    // En un grupo, «nombre + localidad» si dos consultas se llaman igual (punto 127).
+    nombre:    nombreVisible(req.db, clinica),
     ciudad:    clinica.ciudad    || '',
     direccion: clinica.direccion || '',
     telefono:  clinica.telefono  || '',
@@ -303,7 +305,7 @@ router.get('/oferta/:token', (req, res) => {
       'Si esperaba una cita, llame a su clínica y se lo resolvemos.');
   }
   const vars = construirVars({
-    clinicaId: clinica.id, nombre: clinica.nombre, ciudad: clinica.ciudad || '',
+    clinicaId: clinica.id, nombre: nombreVisible(req.db, clinica), ciudad: clinica.ciudad || '',
     direccion: clinica.direccion || '', telefono: clinica.telefono || '', whatsapp: clinica.whatsapp || '',
     horario: horarioDe(req.db, clinica.id),
   });

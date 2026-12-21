@@ -47,6 +47,7 @@ const auth   = require('../middleware/auth');
 const { helpers } = require('./agenda');
 const { genId, genApiKey } = require('../db');   // ids internos (grupo, reserva) y la clave de una consulta nueva
 const rateLimit = require('express-rate-limit');
+const { nombresVisibles } = require('../lib/nombre-sede');
 
 const MINUTOS_INVITACION = 30;
 const MAX_PAQUETE = 1_900_000;
@@ -208,10 +209,15 @@ router.get('/grupo', auth, (req, res) => {
   const filas = req.db.prepare(`SELECT c.id, c.nombre, c.direccion, c.ciudad, c.telefono, c.fuente, m.unidaEn
                                   FROM grupo_miembros m JOIN clinicas c ON c.id = m.clinicaId
                                  WHERE m.grupoId = ? ORDER BY m.unidaEn`).all(grupoId);
+  // «Nombre + localidad» cuando dos consultas se llaman igual, lo que enseña la web (punto 127), va
+  // APARTE en `nombreVisible`. `nombre` sigue siendo el guardado: el PC (3.16.7) saca de él y de la
+  // ciudad la etiqueta corta «📍 Sevilla» (`conNombresVisibles`), y si le llegara ya con la
+  // localidad pegada los nombres dejarían de repetirse y la etiqueta sería el nombre entero.
+  const visibles = nombresVisibles(filas);
   const consultas = filas.map(c => {
     const cfg = leerConfig(req.db, c.id);
     return {
-      clinicaId: c.id, nombre: c.nombre, direccion: c.direccion || '', ciudad: c.ciudad || '',
+      clinicaId: c.id, nombre: c.nombre, nombreVisible: visibles.get(c.id) || c.nombre, direccion: c.direccion || '', ciudad: c.ciudad || '',
       telefono: c.telefono || '', unidaEn: c.unidaEn, esEsta: c.id === req.clinicaId,
       // Sede creada desde otra consulta y cuyo ordenador aún no se ha instalado.
       sinInstalar: c.fuente === 'sede',
