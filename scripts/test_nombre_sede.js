@@ -133,6 +133,24 @@ setTimeout(async () => {
     ok(guardados.find(f => f.id === 'merino').nombre === 'Clínica del Pie Merino'
        && guardados.find(f => f.id === S).nombre === 'Clínica del Pie Merino — Sede Sevilla',
        'clinicas.nombre queda como estaba');
+
+    // ── 3. La web de citas del grupo: enlace a las otras consultas ──
+    console.log('\n3. «También puede pedir cita en»');
+    const cuenta = (h) => (h.match(/class="sedes-grupo"/g) || []).length;
+    ok(cuenta(hM) === 1 && hM.includes(`/cita/${S}"`) && hM.includes('>Clínica del Pie Merino Sevilla</a>')
+       && !hM.includes('/cita/merino"'),
+       'Dos Hermanas enlaza a Sevilla (con su nombre visible) y no a sí misma');
+    ok(cuenta(hS) === 1 && hS.includes('/cita/merino"') && hS.includes('>Clínica del Pie Merino Dos Hermanas</a>'),
+       'Sevilla enlaza a Dos Hermanas');
+    ok(hM.indexOf('</header>') < hM.indexOf('class="sedes-grupo"') && hM.indexOf('class="sedes-grupo"') < hM.indexOf('id="hero"'),
+       'la franja va justo bajo la cabecera');
+    ok(cuenta(hX) === 0, 'una clínica sin grupo no lleva franja');
+
+    db.prepare('UPDATE clinicas SET activa = 0 WHERE id = ?').run(S);
+    ok(cuenta(await pagina('merino')) === 0, 'una sede dada de baja deja de enlazarse (y sola, sin franja)');
+    db.prepare('UPDATE clinicas SET activa = 1, nombre = ? WHERE id = ?').run('Merino <b>"x"</b>', S);
+    const hE = await pagina('merino');
+    ok(!hE.includes('<b>"x"</b>') && hE.includes('&lt;b&gt;&quot;x&quot;&lt;/b&gt;'), 'el nombre de la otra sede va escapado');
     db.close();
   } catch (e) {
     fallados++; console.log('  ❌ excepción: ' + e.stack);

@@ -76,4 +76,25 @@ function nombreVisible(db, clinica) {
   }
 }
 
-module.exports = { nombresVisibles, nombreVisible, partes };
+/**
+ * Las OTRAS consultas activas del grupo de una clínica, con su nombre para enseñar
+ * ([{ id, nombre }], en el orden del nombre). Sin grupo, o solo ella, lista vacía.
+ * Lo usa la web de citas para que el paciente pueda cambiar de sede (21-12-2026).
+ */
+function otrasSedes(db, clinica) {
+  try {
+    const g = db.prepare('SELECT grupoId FROM grupo_miembros WHERE clinicaId = ?').get(clinica.id);
+    if (!g) return [];
+    const filas = db.prepare(`SELECT c.id, c.nombre, c.ciudad, c.activa FROM grupo_miembros m JOIN clinicas c ON c.id = m.clinicaId
+                               WHERE m.grupoId = ?`).all(g.grupoId);
+    const visibles = nombresVisibles(filas);
+    return filas
+      .filter(f => f.id !== clinica.id && Number(f.activa) === 1)
+      .map(f => ({ id: f.id, nombre: visibles.get(f.id) || f.nombre || '' }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  } catch (_) {
+    return [];
+  }
+}
+
+module.exports = { nombresVisibles, nombreVisible, otrasSedes, partes };

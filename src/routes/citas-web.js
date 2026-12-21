@@ -51,7 +51,7 @@ const path    = require('path');
 const QRCode  = require('qrcode');
 
 const { construirVars, conMenuDeWeb, __test__ } = require('../netlify-deploy');
-const { nombreVisible } = require('../lib/nombre-sede');
+const { nombreVisible, otrasSedes } = require('../lib/nombre-sede');
 
 /** ¿Tiene la clínica alguna licencia que no esté muerta? Mismo criterio que la limpieza. */
 const LICENCIA_MUERTA = new Set(['expired', 'revoked', 'revocada', 'cancelada', 'cancelled', 'blocked', 'trial']);
@@ -118,6 +118,33 @@ function marcarComoPrueba(html, clinicaId) {
     .replace(/<head([^>]*)>/i, `<head$1>${noindex}`)
     .replace(/<\/body>/i, `${aviso}</body>`)
     .replace(/<\/body>/i, `<!-- podosystem: cita de prueba servida por el relay · ${clinicaId} -->\n</body>`);
+}
+
+/**
+ * «Otras consultas del grupo» (21-12-2026): la web de citas del grupo.
+ *
+ * Cada sede tiene su web y el paciente no podía elegir: si entraba en la de Dos Hermanas y le
+ * venía mejor Sevilla, no había forma de saltar. Ahora, si la clínica está en un grupo con otras
+ * consultas activas, bajo la cabecera sale una franja con un enlace a la web de cada una.
+ *
+ * Los enlaces van SIEMPRE a la dirección del relay (`<relay>/cita/<id>`), no al dominio propio:
+ * `webUrl` unas veces es la portada y otras la página de citas, y el relay sirve las dos igual de
+ * bien. Sin grupo, o sola en él, la página no cambia ni un byte.
+ */
+const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function conSelectorDeSedes(html, otras, base) {
+  if (!Array.isArray(otras) || !otras.length) return html;
+  const enlaces = otras.map(s =>
+    `<a href="${escHtml(base)}/cita/${encodeURIComponent(s.id)}" style="color:#fff;font-weight:600;text-decoration:underline;margin:0 .5rem;white-space:nowrap">${escHtml(s.nombre)}</a>`
+  ).join(' · ');
+  const franja = `
+<nav class="sedes-grupo" aria-label="Otras consultas" style="background:#1E3A5F;color:#fff;font:500 14px/1.5 system-ui,sans-serif;padding:8px 16px;text-align:center">
+  📍 También puede pedir cita en: ${enlaces}
+</nav>`;
+  // Tras la cabecera; si una plantilla no la tuviera, al principio del cuerpo.
+  if (/<\/header>/i.test(html)) return html.replace(/<\/header>/i, m => `${m}${franja}`);
+  return html.replace(/<body([^>]*)>/i, (m) => `${m}${franja}`);
 }
 
 /** Un 404 que puede leer una persona, no el JSON del 404 global. */
@@ -276,6 +303,7 @@ router.get('/cita/:clinicaId', (req, res) => {
     html = rutasAbsolutas(html);
   }
   if (!dePago) html = marcarComoPrueba(html, clinica.id);
+  html = conSelectorDeSedes(html, otrasSedes(req.db, clinica), require('../lib/relay-url').relayUrl());
 
   // Sin caché: el horario y los datos de la clínica cambian, y la página se pide pocas veces.
   // Los assets, que son el peso de verdad, sí van cacheados arriba.
@@ -316,4 +344,4 @@ router.get('/oferta/:token', (req, res) => {
 module.exports = router;
 // La elección de URL se exporta aparte porque es lo único de este fichero que puede afirmarse
 // sin descodificar un QR — y es justo donde estaba el fallo. Ver `test_citas_relay.js`.
-module.exports.__test__ = { urlDeLaClinica };
+module.exports.__test__ = { urlDeLaClinica, conSelectorDeSedes };
