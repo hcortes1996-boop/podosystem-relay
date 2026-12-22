@@ -97,4 +97,30 @@ function otrasSedes(db, clinica) {
   }
 }
 
-module.exports = { nombresVisibles, nombreVisible, otrasSedes, partes };
+/**
+ * La localidad de ESTA consulta si en su grupo se distingue por ella (el nombre común se repite, o
+ * lleva el «— Sede X» antiguo); si no, null. Francisco, 22-12-2026: en el móvil la cabecera esconde
+ * el nombre y no se veía en qué sede estaba el paciente — «que ponga Sevilla o Dos Hermanas si el
+ * nombre coincide».
+ */
+function localidadSiSeRepite(db, clinica) {
+  try {
+    const g = db.prepare('SELECT grupoId FROM grupo_miembros WHERE clinicaId = ?').get(clinica.id);
+    if (!g) return null;
+    const filas = db.prepare(`SELECT c.id, c.nombre, c.ciudad FROM grupo_miembros m JOIN clinicas c ON c.id = m.clinicaId
+                               WHERE m.grupoId = ?`).all(g.grupoId);
+    const yo = filas.find(f => f.id === clinica.id);
+    if (!yo) return null;
+    // La misma condición que `nombresVisibles`: hay localidad, y el nombre común se repite en el
+    // grupo o venía con el «— Sede X» antiguo. (No vale comparar con el nombre guardado: «Clínica
+    // Merino Sevilla» ya lleva la localidad y también hay que decirla.)
+    const mia = partes(yo.nombre, yo.ciudad);
+    if (!mia.localidad) return null;
+    const repetido = filas.filter(f => norm(partes(f.nombre, f.ciudad).comun) === norm(mia.comun)).length > 1;
+    return (repetido || mia.antiguo) ? mia.localidad : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+module.exports = { nombresVisibles, nombreVisible, otrasSedes, localidadSiSeRepite, partes };

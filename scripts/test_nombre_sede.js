@@ -145,6 +145,13 @@ setTimeout(async () => {
     ok(hM.indexOf('</header>') < hM.indexOf('class="sedes-grupo"') && hM.indexOf('class="sedes-grupo"') < hM.indexOf('id="hero"'),
        'la franja va justo bajo la cabecera');
     ok(cuenta(hX) === 0, 'una clínica sin grupo no lleva franja');
+    // En el móvil la cabecera esconde el nombre: si se llaman igual, la franja dice dónde está (22-12-2026).
+    ok(hM.includes('📍 Está en: <strong>Dos Hermanas</strong>') && hS.includes('📍 Está en: <strong>Sevilla</strong>'),
+       'con el mismo nombre, la franja dice en qué sede está (Dos Hermanas / Sevilla)');
+    db.prepare('UPDATE clinicas SET nombre = ? WHERE id = ?').run('Podología del Sur', S);
+    const hDist = await pagina('merino');
+    ok(cuenta(hDist) === 1 && !hDist.includes('Está en:'), 'con nombres distintos, la franja no dice «Está en»');
+    db.prepare('UPDATE clinicas SET nombre = ? WHERE id = ?').run('Clínica del Pie Merino — Sede Sevilla', S);
 
     db.prepare('UPDATE clinicas SET activa = 0 WHERE id = ?').run(S);
     ok(cuenta(await pagina('merino')) === 0, 'una sede dada de baja deja de enlazarse (y sola, sin franja)');

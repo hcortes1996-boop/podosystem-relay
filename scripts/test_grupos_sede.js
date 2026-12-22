@@ -83,7 +83,11 @@ setTimeout(async () => {
   const antes = await llamar('GET', `/slots/${S}/${fechaMas(3)}`);
   const libresAntes = (antes.body.slots || []).filter(s => s.libre !== false).length;
   ok(antes.body.bloqueado === true || libresAntes === 0, 'su web no ofrece huecos antes de la puesta en marcha', JSON.stringify(antes.body).slice(0, 200));
-  const despues = await llamar('GET', `/slots/${S}/${fechaMas(12)}`);
+  // El primer día CON horario a partir de +12 (los domingos están cerrados en TODOS). Con +12 a secas,
+  // el 22-12-2026 caía en domingo y la prueba salía en rojo sin que nada estuviera mal.
+  let diaAbierto = 12;
+  while (new Date(fechaMas(diaAbierto) + 'T12:00:00Z').getUTCDay() === 0) diaAbierto++;
+  const despues = await llamar('GET', `/slots/${S}/${fechaMas(diaAbierto)}`);
   ok((despues.body.slots || []).length > 0, 'y sí después', JSON.stringify(despues.body).slice(0, 200));
   const hu = await llamar('GET', `/grupo/huecos/${S}?desde=${fechaMas(11)}&podologoId=p1`, 'k_M');
   const libre = (hu.body.dias || []).flatMap(d => d.slots.filter(s => s.libre).map(s => ({ fecha: d.fecha, hora: s.hora })))[0];

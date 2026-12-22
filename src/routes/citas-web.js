@@ -51,7 +51,7 @@ const path    = require('path');
 const QRCode  = require('qrcode');
 
 const { construirVars, conMenuDeWeb, __test__ } = require('../netlify-deploy');
-const { nombreVisible, otrasSedes } = require('../lib/nombre-sede');
+const { nombreVisible, otrasSedes, localidadSiSeRepite } = require('../lib/nombre-sede');
 
 /** ¿Tiene la clínica alguna licencia que no esté muerta? Mismo criterio que la limpieza. */
 const LICENCIA_MUERTA = new Set(['expired', 'revoked', 'revocada', 'cancelada', 'cancelled', 'blocked', 'trial']);
@@ -133,14 +133,19 @@ function marcarComoPrueba(html, clinicaId) {
  */
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function conSelectorDeSedes(html, otras, base) {
+function conSelectorDeSedes(html, otras, base, estaEn) {
   if (!Array.isArray(otras) || !otras.length) return html;
   const enlaces = otras.map(s =>
     `<a href="${escHtml(base)}/cita/${encodeURIComponent(s.id)}" style="color:#fff;font-weight:600;text-decoration:underline;margin:0 .5rem;white-space:nowrap">${escHtml(s.nombre)}</a>`
   ).join(' · ');
+  // Si las sedes se llaman igual, primero dónde está: en el móvil la cabecera esconde el nombre
+  // (`.header-name { display:none }`) y no había forma de saberlo (Francisco, 22-12-2026).
+  const aqui = estaEn
+    ? `<span class="sedes-grupo__aqui" style="white-space:nowrap">📍 Está en: <strong>${escHtml(estaEn)}</strong></span><br>`
+    : '';
   const franja = `
 <nav class="sedes-grupo" aria-label="Otras consultas" style="background:#1E3A5F;color:#fff;font:500 14px/1.5 system-ui,sans-serif;padding:8px 16px;text-align:center">
-  📍 También puede pedir cita en: ${enlaces}
+  ${aqui}${estaEn ? '' : '📍 '}También puede pedir cita en: ${enlaces}
 </nav>`;
   // Tras la cabecera; si una plantilla no la tuviera, al principio del cuerpo.
   if (/<\/header>/i.test(html)) return html.replace(/<\/header>/i, m => `${m}${franja}`);
@@ -303,7 +308,8 @@ router.get('/cita/:clinicaId', (req, res) => {
     html = rutasAbsolutas(html);
   }
   if (!dePago) html = marcarComoPrueba(html, clinica.id);
-  html = conSelectorDeSedes(html, otrasSedes(req.db, clinica), require('../lib/relay-url').relayUrl());
+  html = conSelectorDeSedes(html, otrasSedes(req.db, clinica), require('../lib/relay-url').relayUrl(),
+    localidadSiSeRepite(req.db, clinica));
 
   // Sin caché: el horario y los datos de la clínica cambian, y la página se pide pocas veces.
   // Los assets, que son el peso de verdad, sí van cacheados arriba.
